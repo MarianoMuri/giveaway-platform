@@ -50,7 +50,7 @@ export default function RaffleAdmin() {
   const [closeAt, setCloseAt] = useState(null); // null = sin tocar (se muestra el valor guardado)
   const [drawAt, setDrawAt] = useState(null); // idem para la fecha del sorteo
   const [drawBusy, setDrawBusy] = useState(false);
-  const [nameForm, setNameForm] = useState(null); // { title, prize } mientras se edita; null = sin cambios
+  const [nameForm, setNameForm] = useState(null); // { title, prize, imageUrl } mientras se edita; null = sin cambios
   const [nameBusy, setNameBusy] = useState(false);
   const [nameResult, setNameResult] = useState(null);
   const [drawResult, setDrawResult] = useState(null);
@@ -153,12 +153,13 @@ export default function RaffleAdmin() {
     e.preventDefault();
     const title = (nameForm?.title ?? raffle.title).trim();
     const prize = (nameForm?.prize ?? raffle.prize).trim();
+    const imageUrl = (nameForm?.imageUrl ?? raffle.imageUrl ?? '').trim();
     if (!title || !prize) { setNameResult({ type: 'alert', text: 'El nombre y el premio no pueden quedar vacíos.' }); return; }
     setNameBusy(true);
     setNameResult(null);
     const ok = await run(
-      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize } }),
-      'Nombre y premio guardados'
+      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize, imageUrl } }),
+      'Nombre, premio y foto guardados'
     );
     if (ok) setNameForm(null);
     setNameResult(ok ? { type: 'ok', text: '✓ Guardado' } : { type: 'alert', text: 'No se pudo guardar. Mirá el aviso al principio de la página.' });
@@ -342,15 +343,18 @@ export default function RaffleAdmin() {
       </section>
 
       <section className="card">
-        <h3>Nombre y premio del sorteo</h3>
+        <h3>Nombre, premio y foto del sorteo</h3>
         <form className="row" onSubmit={saveName}>
           <label>Nombre del sorteo
-            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize }), title: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), title: e.target.value }))} />
           </label>
           <label>Premio
-            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize }), prize: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), prize: e.target.value }))} />
           </label>
-          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre y premio'}</button>
+          <label>URL de la foto del premio
+            <input maxLength={500} placeholder="https://…/foto.jpg" value={nameForm?.imageUrl ?? raffle.imageUrl ?? ''} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), imageUrl: e.target.value }))} />
+          </label>
+          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre, premio y foto'}</button>
           {nameResult && <span className={nameResult.type} role="status">{nameResult.text}</span>}
         </form>
       </section>
