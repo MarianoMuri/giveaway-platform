@@ -164,15 +164,22 @@ DATABASE_PUBLIC_URL="postgresql://..." ./scripts/respaldo.sh
 
 Guarda un archivo `respaldo-AAAA-MM-DD-HHMM.dump` en `~/respaldos-sorteos`. Esa copia tiene datos personales de los compradores: guardarla fuera del repositorio y de GitHub (por ejemplo, en un disco o una nube privada).
 
-**Copia diaria automática a Google Drive** (`.github/workflows/backup-db.yml`). Todos los días a las 03:00 (hora de Argentina) GitHub Actions copia la base, la cifra con AES-256 y la sube a la carpeta *Backups Sorteos Zona Norte (automático)* de Drive; conserva 30 días y borra las más viejas. Si falla, GitHub avisa por mail. También se puede lanzar a mano desde *Actions → Backup diario de la base → Run workflow* (conviene antes de cada sorteo en vivo). Corre solo desde `main`.
+**Copia diaria automática a Google Drive** (carpeta `backup/`). Un servicio aparte en Railway, con trabajo programado (cron), copia la base todos los días a las 03:00 (hora de Argentina), la cifra con AES-256 y la sube a la carpeta *Backups Sorteos Zona Norte (automático)* de Drive; conserva 30 días y borra las más viejas. Usa la **red privada** de Railway: la base no se expone a internet (no hace falta el TCP Proxy).
 
-Secretos del repositorio (*Settings → Secrets and variables → Actions*), nunca en el código:
+Crear el servicio (Railway no aplica archivos de configuración del repositorio en servicios nuevos, así que va a mano):
 
-| Secreto | Qué es |
+1. En el proyecto: *New → GitHub Repo* (el mismo repositorio) → *Settings*: **Root Directory** = `backup`.
+2. *Settings → Deploy*: **Cron Schedule** = `0 6 * * *` (06:00 UTC = 03:00 en Argentina) y **Restart Policy** = *Never*. Sin Healthcheck Path (no es un servicio web).
+3. *Variables*:
+
+| Variable | Qué es |
 |---|---|
-| `BACKUP_DATABASE_URL` | La `DATABASE_PUBLIC_URL` del servicio Postgres en Railway |
+| `DATABASE_URL` | Referencia al Postgres del proyecto: `${{Postgres.DATABASE_URL}}` (usa la dirección interna) |
 | `BACKUP_PASSPHRASE` | Clave de cifrado de las copias. Guardarla también en un gestor de contraseñas: sin ella ninguna copia se puede abrir |
 | `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` | Acceso OAuth a Drive con el permiso `drive.file` (la app solo ve lo que ella misma crea) |
+| `BACKUP_RETENTION_DAYS` | Opcional. Días que se conservan las copias (30 por defecto) |
+
+Para probarlo sin esperar a la madrugada: en el servicio, *Deployments → Redeploy* (o el menú del servicio, *Run now*). En el log tiene que decir `Subido: respaldo-AAAA-MM-DD-HHMM.dump.enc`. Si la copia falla, el log lo dice y el servicio termina con error.
 
 Para abrir una copia: descargar el `.dump.enc` de Drive y correr
 
