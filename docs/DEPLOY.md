@@ -164,6 +164,24 @@ DATABASE_PUBLIC_URL="postgresql://..." ./scripts/respaldo.sh
 
 Guarda un archivo `respaldo-AAAA-MM-DD-HHMM.dump` en `~/respaldos-sorteos`. Esa copia tiene datos personales de los compradores: guardarla fuera del repositorio y de GitHub (por ejemplo, en un disco o una nube privada).
 
+**Copia diaria automática a Google Drive** (`.github/workflows/backup-db.yml`). Todos los días a las 03:00 (hora de Argentina) GitHub Actions copia la base, la cifra con AES-256 y la sube a la carpeta *Backups Sorteos Zona Norte (automático)* de Drive; conserva 30 días y borra las más viejas. Si falla, GitHub avisa por mail. También se puede lanzar a mano desde *Actions → Backup diario de la base → Run workflow* (conviene antes de cada sorteo en vivo). Corre solo desde `main`.
+
+Secretos del repositorio (*Settings → Secrets and variables → Actions*), nunca en el código:
+
+| Secreto | Qué es |
+|---|---|
+| `BACKUP_DATABASE_URL` | La `DATABASE_PUBLIC_URL` del servicio Postgres en Railway |
+| `BACKUP_PASSPHRASE` | Clave de cifrado de las copias. Guardarla también en un gestor de contraseñas: sin ella ninguna copia se puede abrir |
+| `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` | Acceso OAuth a Drive con el permiso `drive.file` (la app solo ve lo que ella misma crea) |
+
+Para abrir una copia: descargar el `.dump.enc` de Drive y correr
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in respaldo-AAAA-MM-DD-HHMM.dump.enc -out respaldo.dump
+```
+
+(pide la clave `BACKUP_PASSPHRASE`) y después restaurar `respaldo.dump` como se explica más abajo.
+
 **Restaurar (en una base vacía o de pruebas, nunca encima de la de producción sin un respaldo nuevo):**
 
 ```bash
