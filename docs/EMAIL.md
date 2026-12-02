@@ -25,12 +25,20 @@ funciona en cualquier plan. El SMTP (`SMTP_URL`) sigue disponible como alternati
 
 | Plan de Resend | Precio | Mails | Límite diario |
 |---|---|---|---|
-| Free | gratis | 3.000 por mes | **100 por día** |
+| Free | gratis | 3.000 por mes | **100 por día** (cuentan enviados y recibidos; se reinicia a las 00:00 UTC, 21:00 de Argentina) |
 | Pro | US$20 por mes | 50.000 por mes | sin límite |
 
-Con el plan gratis, el día de lanzamiento los mails pasan de 100 y quedan en la cola reintentándose: **para vender de
-verdad hay que contratar Pro**. Si el proveedor responde 429 (límite) o 5xx (caída), el envío falla y la cola lo
+Con el plan gratis, si en un día se pasan los 100 mails, Resend responde 429 y no los guarda: la cola los reintenta
+(1, 5, 15 y 60 minutos y 6 horas) y si siguen fallando quedan como fallidos para reenviar con el botón del panel. Las compras
+se procesan igual. **Si se esperan más de 100 ventas por día, contratar Pro.** Si el proveedor responde 429 (límite) o 5xx (caída), el envío falla y la cola lo
 reintenta sola. Los clientes no dependen del mail para ver sus números: en "Mis números" entran con el DNI.
+
+### Instalación actual (Zona Norte Automotores)
+
+- Dominio de envío: `mail.zonanorteautomotores.com.ar`, verificado en Resend (SPF y DKIM publicados en Cloudflare).
+- `MAIL_FROM`: `no-reply@mail.zonanorteautomotores.com.ar` (casilla que no recibe respuestas).
+- Casilla de contacto para compradores: `contacto@zonanorteautomotores.com.ar`, con reenvío a un mail del cliente mediante Cloudflare Email Routing. Se carga en `MAIL_REPLY_TO` para que las respuestas de los compradores lleguen ahí (pendiente de definir el mail de destino).
+- La cuenta de Resend está a nombre del desarrollador; conviene pasarla al cliente o crear una propia a su nombre antes de contratar Pro.
 
 ### Variables
 
