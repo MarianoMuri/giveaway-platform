@@ -10,11 +10,26 @@ Se hace primero en un **entorno de pruebas** (credenciales de prueba de Mercado 
 | API (Node) | Railway, servicio con la carpeta `backend` | Plan Hobby, unos USD 5/mes con la base |
 | PostgreSQL | Railway, mismo proyecto | incluido en el uso del proyecto |
 | Volumen de PDF | Railway, montado en `/data` | por GB de uso |
-| Sitio (React) | Netlify, carpeta `frontend` | gratis |
-| Emails | Resend o Brevo, con el dominio del cliente | plan gratuito alcanza para empezar |
+| Sitio (React) | Cloudflare Pages o Netlify, carpeta `frontend` | gratis |
+| Emails | Resend o Brevo, con el dominio del cliente | gratis hasta 100 mails por día; Pro US$ 20/mes si se supera |
+| Copias de la base | cron en Railway que sube a Google Drive | sin costo extra (entra en el plan de Railway; Drive gratis) |
 | Captcha | Cloudflare Turnstile | gratis |
 
 Las cuentas conviene dejarlas a nombre del cliente (o del titular del proyecto), no de una cuenta personal.
+
+## Instalación actual: Zona Norte Automotores
+
+| Qué | Dónde |
+|---|---|
+| Sitio | `https://sorteos.zonanorteautomotores.com.ar` (Cloudflare Pages) |
+| API | `https://api-sorteos.zonanorteautomotores.com.ar` (Railway) |
+| Webhook de Mercado Pago | `https://api-sorteos.zonanorteautomotores.com.ar/api/webhooks/mercadopago` |
+| Emails (remitente) | `no-reply@mail.zonanorteautomotores.com.ar`, dominio `mail.zonanorteautomotores.com.ar` verificado en Resend |
+| Contacto para compradores | `contacto@zonanorteautomotores.com.ar` (reenvío con Cloudflare Email Routing) |
+| DNS | Cloudflare (zona `zonanorteautomotores.com.ar`) |
+| Railway | proyecto con la API, Postgres y el servicio de copias diarias; plan Hobby (US$ 5/mes) |
+
+Los ejemplos de más abajo usan `sorteos.cliente.com.ar` y `api.cliente.com.ar`: en esta instalación son los dominios de la tabla.
 
 ## Antes de empezar: qué hay que juntar
 
@@ -55,7 +70,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `MP_ACCESS_TOKEN` | credencial de Mercado Pago |
 | `MP_WEBHOOK_SECRET` | clave secreta del webhook |
 | `MP_API` | opcional. `orders` (por defecto) o `preferences` para volver a la API anterior |
-| `RESEND_API_KEY` (o `SMTP_URL`) / `MAIL_FROM` / `MAIL_REPLY_TO` | datos del proveedor de emails. Se prefiere la API de Resend porque Railway bloquea el SMTP fuera del plan Pro |
+| `RESEND_API_KEY` (o `SMTP_URL`) / `MAIL_FROM` / `MAIL_REPLY_TO` | datos del proveedor de emails. `MAIL_FROM` con una casilla que no recibe respuestas (acá `no-reply@mail.zonanorteautomotores.com.ar`) y `MAIL_REPLY_TO` con la casilla de contacto. Se prefiere la API de Resend porque Railway bloquea el SMTP fuera del plan Pro |
 | `EMAIL_RATE_PER_SEC` / `EMAIL_BATCH_SIZE` / `EMAIL_CONCURRENCY` | (opcionales) velocidad del envío de emails, ver [EMAIL.md](EMAIL.md) |
 | `ALERT_EMAILS` | (opcional) a quién avisar si se cae la conexión con Mercado Pago, separados por coma; por defecto, `ADMIN_EMAIL` |
 | `TURNSTILE_SECRET` | clave secreta de Turnstile |
@@ -148,13 +163,22 @@ Si se pierde el celular: guardando la clave se puede armar la app de nuevo en ot
 - [ ] El panel muestra "Conexión con Mercado Pago: OK" y el email de alerta llega (probar con una credencial equivocada en el entorno de pruebas)
 - [ ] Cambiar el deploy a credenciales de **producción** de Mercado Pago, quitar `ALLOW_MP_TEST`, y hacer una compra real de monto mínimo
 - [ ] Backup de la base verificado (ver abajo) y volumen de PDF montado
-- [ ] **Respaldos (decisión pendiente):** los automáticos de Railway (pestaña Backups) requieren el plan pago, y por ahora se decidió no pagarlo. Mientras tanto, la protección es la **copia propia** con `backend/scripts/respaldo.sh` (gratis): hacerla **antes de cada sorteo y una vez por semana**. Si más adelante se contrata el plan pago de Railway, activar Backups diarios y semanales
+- [ ] **Respaldos:** la copia diaria cifrada a Google Drive está activa (ver abajo). Antes de abrir las ventas, probar una restauración en una base de prueba
 
 ## Respaldos
 
+**Copia diaria automática (activa).** Un servicio aparte del mismo proyecto de Railway (carpeta `backup`, cron `0 6 * * *`, es decir 03:00 de Argentina) hace esto todos los días:
+
+1. `pg_dump` de la base usando la URL **interna** de Postgres (la base no se expone a internet).
+2. Verifica que la copia se pueda leer y que no esté vacía.
+3. La cifra con AES-256 (clave en `BACKUP_PASSPHRASE`, guardada también en un gestor de contraseñas: **sin ella la copia no se puede abrir**).
+4. La sube a una carpeta de Google Drive propia de la aplicación (permiso `drive.file`, no ve el resto del Drive) y borra las de más de 30 días (`BACKUP_RETENTION_DAYS`).
+
+Variables del servicio: `DATABASE_URL`, `BACKUP_PASSPHRASE`, `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`. Para descifrar: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in archivo.dump.enc -out archivo.dump` y después `pg_restore` como más abajo.
+
 Los datos que importan son la **base de datos** (compras, números, pagos) y los **PDF** del volumen.
 
-**Automáticos.** En Railway, abrir el servicio de Postgres → pestaña **Backups** y programar copias diarias (y semanales). Revisar qué incluye el plan contratado. Ojo: estas copias viven dentro de Railway, así que no reemplazan a una copia propia.
+**Automáticos de Railway (opcional, plan pago).** En Railway, abrir el servicio de Postgres → pestaña **Backups** y programar copias diarias (y semanales). Revisar qué incluye el plan contratado. Ojo: estas copias viven dentro de Railway, así que no reemplazan a una copia propia.
 
 **Copia propia (recomendado antes de cada sorteo y una vez por semana).** Desde tu computadora, con `pg_dump` instalado y la variable `DATABASE_PUBLIC_URL` del servicio Postgres:
 
