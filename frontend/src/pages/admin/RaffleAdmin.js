@@ -9,6 +9,7 @@ import PromoEditor from '../../components/PromoEditor';
 import SalesProgress from '../../components/SalesProgress';
 import SearchPanel from '../../components/SearchPanel';
 import ActivityLog from '../../components/ActivityLog';
+import MediaUpload from '../../components/MediaUpload';
 import LegalPanel from '../../components/LegalPanel';
 import { missingBeforeOpening } from '../../legal';
 
@@ -154,12 +155,13 @@ export default function RaffleAdmin() {
     const title = (nameForm?.title ?? raffle.title).trim();
     const prize = (nameForm?.prize ?? raffle.prize).trim();
     const imageUrl = (nameForm?.imageUrl ?? raffle.imageUrl ?? '').trim();
+    const videoUrl = (nameForm?.videoUrl ?? raffle.videoUrl ?? '').trim();
     if (!title || !prize) { setNameResult({ type: 'alert', text: 'El nombre y el premio no pueden quedar vacíos.' }); return; }
     setNameBusy(true);
     setNameResult(null);
     const ok = await run(
-      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize, imageUrl } }),
-      'Nombre, premio y foto guardados'
+      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize, imageUrl, videoUrl } }),
+      'Nombre, premio, foto y video guardados'
     );
     if (ok) setNameForm(null);
     setNameResult(ok ? { type: 'ok', text: '✓ Guardado' } : { type: 'alert', text: 'No se pudo guardar. Mirá el aviso al principio de la página.' });
@@ -343,18 +345,17 @@ export default function RaffleAdmin() {
       </section>
 
       <section className="card">
-        <h3>Nombre, premio y foto del sorteo</h3>
+        <h3>Nombre, premio, foto y video del sorteo</h3>
         <form className="row" onSubmit={saveName}>
           <label>Nombre del sorteo
-            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), title: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), title: e.target.value }))} />
           </label>
           <label>Premio
-            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), prize: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), prize: e.target.value }))} />
           </label>
-          <label>URL de la foto del premio
-            <input maxLength={500} placeholder="https://…/foto.jpg" value={nameForm?.imageUrl ?? raffle.imageUrl ?? ''} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '' }), imageUrl: e.target.value }))} />
-          </label>
-          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre, premio y foto'}</button>
+          <MediaUpload kind="image" label="Foto del premio" value={nameForm?.imageUrl ?? raffle.imageUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), imageUrl: v }))} />
+          <MediaUpload kind="video" label="Video del premio (opcional)" value={nameForm?.videoUrl ?? raffle.videoUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), videoUrl: v }))} />
+          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre, premio, foto y video'}</button>
           {nameResult && <span className={nameResult.type} role="status">{nameResult.text}</span>}
         </form>
       </section>

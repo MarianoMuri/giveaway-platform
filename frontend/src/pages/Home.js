@@ -5,12 +5,14 @@ import { money, dateShort } from '../api';
 import Social from '../components/Social';
 import Faq from '../components/Faq';
 import HowItWorks from '../components/HowItWorks';
+import PrizeVideo from '../components/PrizeVideo';
 
 export default function Home() {
   const { data: raffles, loading, error } = useApi('/raffles');
   const { data: courses } = useApi('/courses');
   const active = (raffles || []).filter((r) => r.status === 'active');
-  const past = (raffles || []).filter((r) => r.status === 'drawn');
+  const { data: winners } = useApi('/winners');
+  const past = winners || [];
 
   return (
     <>
@@ -53,6 +55,7 @@ export default function Home() {
               <h2>{r.title}</h2>
               <p className="prize">🚗 {r.prize}</p>
               {r.description && <p className="muted">{r.description}</p>}
+              <PrizeVideo url={r.videoUrl} label="Ver el video del premio" />
               <dl className="facts">
                 <div><dt>Desde</dt><dd>{r.fromPrice ? money(r.fromPrice) : '-'}</dd></div>
                 <div><dt>Sorteo</dt><dd>{dateShort(r.drawDate)}</dd></div>
@@ -106,13 +109,15 @@ export default function Home() {
           <section className="mt-lg">
             <h3>Ganadores anteriores</h3>
             <div className="winners">
-              {past.map((r) => (
-                <div key={r.id} className="card winner">
-                  <div className="muted small">{r.title}</div>
-                  <div className="prize">{r.prize}</div>
-                  <div>Número ganador: <strong className="gold">{r.winnerNumber}</strong></div>
-                  {r.winnerName && <div>Ganó: <strong>{r.winnerName}</strong></div>}
-                  {r.youtubeUrl && <a href={r.youtubeUrl} target="_blank" rel="noreferrer" className="small">Ver el sorteo ▶</a>}
+              {past.map((w) => (
+                <div key={w.id} className="card winner">
+                  {w.imageUrl && <img src={w.imageUrl} alt={w.prize} loading="lazy" style={{ width: '100%', borderRadius: 8, marginBottom: 8 }} />}
+                  {w.title && <div className="muted small">{w.title}</div>}
+                  <div className="prize">{w.prize}</div>
+                  {w.winnerNumber && <div>Número ganador: <strong className="gold">{w.winnerNumber}</strong></div>}
+                  {w.winnerName && <div>Ganó: <strong>{w.winnerName}</strong></div>}
+                  {w.wonAt && <div className="small muted">{dateShort(w.wonAt)}</div>}
+                  <PrizeVideo url={w.videoUrl} label="Ver el video" />
                 </div>
               ))}
             </div>

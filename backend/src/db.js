@@ -12,6 +12,7 @@ const Raffle = sequelize.define('Raffle', {
   description: DataTypes.TEXT,
   prize: { type: DataTypes.STRING, allowNull: false },
   imageUrl: DataTypes.STRING,
+  videoUrl: DataTypes.STRING(500), // video opcional del premio
   // Meta de chances (opcional): solo para la barra de progreso. No es un tope: la venta sigue.
   chancesGoal: DataTypes.INTEGER,
   drawDate: DataTypes.DATE,
@@ -70,6 +71,18 @@ const Promo = sequelize.define('Promo', {
   endsAt: DataTypes.DATE,
   maxUses: DataTypes.INTEGER,
 }, { indexes: [{ unique: true, fields: ['RaffleId', 'code'], name: 'promos__raffle_id_code' }] });
+
+// Ganadores que carga el administrador a mano para la sección "Ganadores anteriores" (con foto y video opcionales)
+const Winner = sequelize.define('Winner', {
+  title: DataTypes.STRING, // nombre del sorteo (opcional)
+  prize: { type: DataTypes.STRING, allowNull: false },
+  winnerName: DataTypes.STRING,
+  winnerNumber: DataTypes.STRING,
+  wonAt: DataTypes.DATE,
+  imageUrl: DataTypes.STRING(500),
+  videoUrl: DataTypes.STRING(500),
+  published: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+});
 
 const Course = sequelize.define('Course', {
   title: { type: DataTypes.STRING, allowNull: false },
@@ -258,4 +271,4 @@ Pack.belongsTo(Raffle);
 Raffle.hasMany(Promo, { onDelete: 'CASCADE', foreignKey: { allowNull: false } });
 Promo.belongsTo(Raffle, { foreignKey: { allowNull: false } });
 
-module.exports = { sequelize, Raffle, Order, Course, Pack, Promo, Chance, FreeEntry, OrderEvent, Draw, AuditLog, Withdrawal };
+module.exports = { sequelize, Raffle, Winner, Order, Course, Pack, Promo, Chance, FreeEntry, OrderEvent, Draw, AuditLog, Withdrawal };
