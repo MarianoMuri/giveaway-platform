@@ -129,36 +129,25 @@ test('crear un sorteo permite indicar las provincias excluidas y las valida', as
   assert.deepEqual(r.body.excludedProvinces, ['C']);
 });
 
-test('no se puede abrir la venta sin bases (y el sorteo sigue en borrador)', async () => {
+test('se puede abrir la venta sin cargar bases propias: se usan las generales del sitio', async () => {
   const id = (await request(app).post('/api/admin/raffles').set(auth).send({ title: 'Sin papeles', prize: 'Auto' })).body.id;
   const open = (extra) => request(app).patch(`/api/admin/raffles/${id}`).set(auth).send({ status: 'active', ...extra });
 
-  const none = await open({});
-  assert.equal(none.status, 409);
-  assert.equal(none.body.code, 'legal_missing');
-  assert.deepEqual(none.body.missing, ['las bases y condiciones']);
-  assert.equal((await Raffle.findByPk(id)).status, 'draft');
-
-  const short = await open({ terms: 'Bases cortas' });
-  assert.equal(short.status, 409);
-  assert.deepEqual(short.body.missing, ['las bases y condiciones']);
-  assert.equal((await Raffle.findByPk(id)).terms || null, null); // el pedido falló entero: no cargó nada
-
-  const ok = await open({ terms: BASES });
+  const ok = await open({});
   assert.equal(ok.status, 200);
   assert.equal(ok.body.status, 'active');
+  assert.equal((await Raffle.findByPk(id)).terms || null, null); // sin texto propio: el sitio muestra las bases generales
 });
 
-test('cargar los datos primero y abrir después también funciona; reabrir una venta cerrada exige lo mismo', async () => {
+test('un sorteo puede traer bases propias (opcional) y reabrir una venta cerrada no pide nada más', async () => {
   const id = (await request(app).post('/api/admin/raffles').set(auth).send({ title: 'Paso a paso', prize: 'Auto' })).body.id;
   const patch = (b) => request(app).patch(`/api/admin/raffles/${id}`).set(auth).send(b);
-  assert.equal((await patch({ title: 'Paso a paso 2' })).status, 200); // guardar sin abrir no pide nada
-  assert.equal((await patch({ status: 'active' })).status, 409);
+  assert.equal((await patch({ title: 'Paso a paso 2' })).status, 200);
   assert.equal((await patch({ terms: BASES })).status, 200);
+  assert.equal((await Raffle.findByPk(id)).terms, BASES);
   assert.equal((await patch({ status: 'active' })).status, 200);
   assert.equal((await patch({ status: 'closed' })).status, 200);
-  await Raffle.update({ terms: '' }, { where: { id } });
-  assert.equal((await patch({ status: 'active' })).status, 409);
+  assert.equal((await patch({ status: 'active' })).status, 200);
 });
 
 test('la venta manual desde el panel pide provincia, teléfono y email', async () => {

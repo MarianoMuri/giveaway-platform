@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useApi } from '../hooks';
 import { money, dateTime } from '../api';
 import brand from '../brand';
+import BASES from '../basesText';
 
 export default function Terms() {
   const { id } = useParams();
@@ -39,7 +40,7 @@ export default function Terms() {
         {brand.location && <li>Las compras se realizan en {brand.location}, lugar habilitado para este sorteo.</li>}
         <li>Fecha del sorteo: {dateTime(r.drawDate)}</li>
       </ul>
-      <div className="terms">{r.terms || 'Las bases y condiciones completas se publicarán antes del inicio de la venta.'}</div>
+      <div className="terms">{String(r.terms || '').trim() || BASES}</div>
     </div>
   );
 }
