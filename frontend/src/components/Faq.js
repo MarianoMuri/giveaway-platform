@@ -24,7 +24,6 @@ export default function Faq({ raffle }) {
           <p>{a}</p>
         </details>
       ))}
-      {raffle && <p className="small muted"><Link to={`/sorteo/${raffle.id}/bases`}>Leer las bases y condiciones completas</Link></p>}
     </section>
   );
 }
