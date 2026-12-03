@@ -13,7 +13,7 @@ const sales = require('../services/sales');
 const { PROVINCES } = require('../services/provinces');
 
 const publicFields = [
-  'id', 'title', 'description', 'prize', 'imageUrl', 'chancesGoal',
+  'id', 'title', 'description', 'prize', 'imageUrl', 'videoUrl', 'chancesGoal',
   'drawDate', 'youtubeUrl', 'permitNumber', 'terms', 'status', 'winnerNumber', 'freeEntryEnabled', 'salesCloseAt', 'excludedProvinces',
 ];
 

@@ -18,6 +18,7 @@ import Login from './pages/admin/Login';
 import Dashboard from './pages/admin/Dashboard';
 import RaffleAdmin from './pages/admin/RaffleAdmin';
 import Courses from './pages/admin/Courses';
+import Winners from './pages/admin/Winners';
 import LiveDraw from './pages/admin/LiveDraw';
 import LiveHub from './pages/admin/LiveHub';
 import Analytics from './components/Analytics';
@@ -101,6 +102,7 @@ export default function App() {
           <Route path="/admin/login" element={<Login />} />
           <Route path="/admin" element={<RequireFullAdmin><Dashboard /></RequireFullAdmin>} />
           <Route path="/admin/arrepentimientos" element={<RequireFullAdmin><Withdrawals /></RequireFullAdmin>} />
+          <Route path="/admin/ganadores" element={<RequireFullAdmin><Winners /></RequireFullAdmin>} />
           <Route path="/admin/cursos" element={<RequireFullAdmin><Courses /></RequireFullAdmin>} />
           <Route path="/admin/en-vivo" element={<RequireAdmin><LiveHub /></RequireAdmin>} />
           <Route path="/admin/sorteo/:id/en-vivo" element={<RequireAdmin><LiveDraw /></RequireAdmin>} />

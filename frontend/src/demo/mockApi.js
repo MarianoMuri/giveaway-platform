@@ -15,6 +15,9 @@ const demoCourse = (id, title, description, position) => ({
 });
 
 const db = {
+  winners: [
+    { id: 1, title: 'Sorteo de ejemplo', prize: 'Moto 0km', winnerName: 'Ana P.', winnerNumber: '100123', wonAt: iso(20 * DAY), imageUrl: '', videoUrl: '', published: true },
+  ],
   courses: [
     demoCourse(1, 'Cocina básica', 'Técnicas y recetas para arrancar en la cocina.', 1),
     demoCourse(2, 'Jardinería en casa', 'Huerta, plantas de interior y cuidados por estación.', 2),
@@ -239,6 +242,12 @@ function finishDraw(r, c, { method, reason, validCount = null, position = null }
 
 const routes = [
   ['GET', /^\/provinces$/, () => PROVINCES],
+  ['GET', /^\/winners$/, () => db.winners.filter((w) => w.published)],
+  ['GET', /^\/admin\/winners$/, () => db.winners],
+  ['POST', /^\/admin\/winners$/, (_, b) => { if (!String(b.prize || '').trim()) throw new Err(400, { error: 'Falta el premio' }); const w = { id: Date.now(), published: true, ...b }; db.winners.unshift(w); return w; }],
+  ['PATCH', /^\/admin\/winners\/(\d+)$/, ([id], b) => { const w = db.winners.find((x) => String(x.id) === id); if (!w) throw new Err(404, { error: 'No encontrado' }); Object.assign(w, b); return w; }],
+  ['DELETE', /^\/admin\/winners\/(\d+)$/, ([id]) => { db.winners = db.winners.filter((x) => String(x.id) !== id); return {}; }],
+  ['POST', /^\/admin\/media$/, () => { throw new Err(400, { error: 'En la demo no se pueden subir archivos' }); }],
   ['GET', /^\/raffles$/, () => db.raffles.filter((r) => r.status !== 'draft' && !r.publicHidden).sort((a, b) => b.drawDate.localeCompare(a.drawDate)).map(pub)],
   ['GET', /^\/raffles\/(\d+)$/, ([id]) => { const r = raffleOr404(id); if (r.status === 'draft') throw new Err(404, { error: 'Sorteo no encontrado' }); return pub(r); }],
   ['GET', /^\/raffles\/(\d+)\/packs$/, ([id]) => {

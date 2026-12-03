@@ -44,6 +44,7 @@ export default function Dashboard() {
         <h1>Sorteos</h1>
         <div className="row">
           <Link to="/admin/en-vivo" target="_blank" rel="noopener" className="btn btn-ghost">Sorteo en vivo ↗</Link>
+          <Link to="/admin/ganadores" className="btn btn-ghost">Ganadores</Link>
           <Link to="/admin/cursos" className="btn btn-ghost">Cursos</Link>
           <Link to="/admin/arrepentimientos" className="btn btn-ghost">Arrepentimientos</Link>
           <button className="btn" onClick={() => setCreating(!creating)}>{creating ? 'Cancelar' : '+ Nuevo sorteo'}</button>

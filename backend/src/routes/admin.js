@@ -109,13 +109,19 @@ router.delete('/raffles/:id/promos/:promoId', wrap(async (req, res) => {
 router.patch('/raffles/:id', wrap(async (req, res) => {
   const raffle = await Raffle.findByPk(req.params.id);
   if (!raffle) throw new HttpError(404, 'Sorteo inexistente');
-  const allowed = ['title', 'description', 'prize', 'imageUrl', 'drawDate', 'youtubeUrl', 'permitNumber', 'terms', 'status', 'chancesGoal', 'freeEntryEnabled', 'salesCloseAt', 'excludedProvinces', 'liveEnabled', 'liveHidden', 'publicHidden', 'promoMode'];
+  const allowed = ['title', 'description', 'prize', 'imageUrl', 'videoUrl', 'drawDate', 'youtubeUrl', 'permitNumber', 'terms', 'status', 'chancesGoal', 'freeEntryEnabled', 'salesCloseAt', 'excludedProvinces', 'liveEnabled', 'liveHidden', 'publicHidden', 'promoMode'];
   const changes = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => allowed.includes(k)));
   for (const k of ['title', 'prize']) {
     if (k in changes) {
       changes[k] = String(changes[k] ?? '').trim();
       if (!changes[k]) throw new HttpError(400, k === 'title' ? 'El nombre del sorteo no puede quedar vacío' : 'El premio no puede quedar vacío');
       if (changes[k].length > 200) throw new HttpError(400, 'Es demasiado largo (máximo 200 letras)');
+    }
+  }
+  for (const k of ['imageUrl', 'videoUrl']) {
+    if (k in changes) {
+      changes[k] = String(changes[k] ?? '').trim() || null;
+      if (changes[k] && changes[k].length > 500) throw new HttpError(400, 'El link es demasiado largo');
     }
   }
   for (const k of ['liveEnabled', 'liveHidden', 'publicHidden']) {

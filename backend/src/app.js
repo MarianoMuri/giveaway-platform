@@ -22,6 +22,12 @@ app.get('/api/health', async (req, res) => {
 const courses = require('./routes/courses');
 app.use('/api/courses', courses.publicRouter);
 app.use('/api/admin/courses', courses.adminRouter);
+const mediaRoutes = require('./routes/media');
+app.use('/api/media', mediaRoutes.publicRouter);
+app.use('/api/admin/media', mediaRoutes.adminRouter);
+const winners = require('./routes/winners');
+app.use('/api/winners', winners.publicRouter);
+app.use('/api/admin/winners', winners.adminRouter);
 app.use('/api', require('./routes/public'));
 app.use('/api/webhooks', require('./routes/webhooks'));
 app.use('/api/admin', require('./routes/admin'));
