@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApi } from '../../hooks';
 import { api, dateShort, setToken } from '../../api';
 import MpStatus from '../../components/MpStatus';
+import MediaUpload from '../../components/MediaUpload';
 
 const statusLabel = { draft: 'Borrador', active: 'A la venta', closed: 'Venta cerrada', drawn: 'Sorteado' };
-const empty = { title: '', prize: '', description: '', imageUrl: '', chancesGoal: '', drawDate: '', salesCloseAt: '', youtubeUrl: '' };
+const empty = { title: '', prize: '', description: '', imageUrl: '', videoUrl: '', chancesGoal: '', drawDate: '', salesCloseAt: '', youtubeUrl: '' };
 
 export default function Dashboard() {
   const nav = useNavigate();
@@ -61,7 +62,8 @@ export default function Dashboard() {
           <label>Meta de chances (opcional, para la barra de progreso)<input type="number" min="1" value={form.chancesGoal} onChange={set('chancesGoal')} placeholder="10000" /></label>
           <label>Fecha y hora del sorteo<input type="datetime-local" value={form.drawDate} onChange={set('drawDate')} /></label>
           <label>Cierre de venta (opcional)<input type="datetime-local" value={form.salesCloseAt} onChange={set('salesCloseAt')} /></label>
-          <label>URL de la imagen del premio<input value={form.imageUrl} onChange={set('imageUrl')} /></label>
+          <MediaUpload kind="image" label="Foto del premio" value={form.imageUrl} onChange={(v) => setForm((f) => ({ ...f, imageUrl: v }))} />
+          <MediaUpload kind="video" label="Video del premio (opcional)" value={form.videoUrl} onChange={(v) => setForm((f) => ({ ...f, videoUrl: v }))} />
           <label>Link del vivo de YouTube<input value={form.youtubeUrl} onChange={set('youtubeUrl')} /></label>
           <label className="full">Descripción<textarea rows="2" value={form.description} onChange={set('description')} /></label>
           <p className="small muted full">El sorteo se crea como borrador con los packs sugeridos. Los editás y lo publicás desde su página. Usa las bases y condiciones generales del sitio.</p>

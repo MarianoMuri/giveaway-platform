@@ -29,6 +29,7 @@ async function createRaffle(data) {
         prize,
         description: data.description,
         imageUrl: data.imageUrl,
+        videoUrl: data.videoUrl || null,
         drawDate: data.drawDate || null,
         salesCloseAt: data.salesCloseAt && !Number.isNaN(new Date(data.salesCloseAt).getTime()) ? data.salesCloseAt : null,
         youtubeUrl: data.youtubeUrl,
