@@ -53,7 +53,7 @@ export default function Home() {
             <div className="raffle-body">
               <span className="pill">Sorteo activo</span>
               <h2>{r.title}</h2>
-              <p className="prize">🚗 {r.prize}</p>
+              <p className="prize">🎁 {r.prize}</p>
               {r.description && <p className="muted">{r.description}</p>}
               <PrizeVideo url={r.videoUrl} label="Ver el video del premio" />
               <dl className="facts">
