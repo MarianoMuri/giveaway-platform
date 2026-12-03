@@ -5,7 +5,7 @@ import { api, dateShort, setToken } from '../../api';
 import MpStatus from '../../components/MpStatus';
 
 const statusLabel = { draft: 'Borrador', active: 'A la venta', closed: 'Venta cerrada', drawn: 'Sorteado' };
-const empty = { title: '', prize: '', description: '', imageUrl: '', chancesGoal: '', drawDate: '', salesCloseAt: '', youtubeUrl: '', terms: '' };
+const empty = { title: '', prize: '', description: '', imageUrl: '', chancesGoal: '', drawDate: '', salesCloseAt: '', youtubeUrl: '' };
 
 export default function Dashboard() {
   const nav = useNavigate();
@@ -63,8 +63,7 @@ export default function Dashboard() {
           <label>URL de la imagen del premio<input value={form.imageUrl} onChange={set('imageUrl')} /></label>
           <label>Link del vivo de YouTube<input value={form.youtubeUrl} onChange={set('youtubeUrl')} /></label>
           <label className="full">Descripción<textarea rows="2" value={form.description} onChange={set('description')} /></label>
-          <label className="full">Bases y condiciones<textarea rows="5" value={form.terms} onChange={set('terms')} /></label>
-          <p className="small muted full">El sorteo se crea como borrador con los packs sugeridos. Los editás y lo publicás desde su página.</p>
+          <p className="small muted full">El sorteo se crea como borrador con los packs sugeridos. Los editás y lo publicás desde su página. Usa las bases y condiciones generales del sitio.</p>
           {error && <p className="alert full">{error}</p>}
           <button className="btn full">Crear sorteo</button>
         </form>

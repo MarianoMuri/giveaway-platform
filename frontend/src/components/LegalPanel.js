@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useApi } from '../hooks';
 import { api } from '../api';
-import { MIN_TERMS_CHARS, missingBeforeOpening } from '../legal';
+import { missingBeforeOpening } from '../legal';
 
-// Requisitos legales del sorteo: bases y condiciones y provincias donde no se ofrece.
-// El texto lo redacta y aprueba el abogado del cliente; el sistema solo exige que esté cargado antes de vender.
+// Requisitos legales del sorteo: provincias donde no se ofrece y, solo si hace falta, un texto de bases propio.
+// Por defecto el sorteo usa las bases y condiciones generales del sitio (las aprueba el abogado del cliente).
 export default function LegalPanel({ raffle, run }) {
   const { data: provinces } = useApi('/provinces');
   const [terms, setTerms] = useState(raffle.terms || '');
@@ -30,11 +30,11 @@ export default function LegalPanel({ raffle, run }) {
     <details className="card legal" open={raffle.status === 'draft' || missingBeforeOpening(raffle).length > 0}>
       <summary><strong>Requisitos legales y provincias</strong>{missing.length > 0 && <span className="alert small"> · Falta cargar {missing.join(' y ')}</span>}</summary>
       <form onSubmit={save} className="mt-sm">
-        <label>Bases y condiciones
-          <textarea rows="10" value={terms} onChange={(e) => setTerms(e.target.value)} />
+        <label>Bases y condiciones propias de este sorteo (opcional)
+          <textarea rows="6" value={terms} onChange={(e) => setTerms(e.target.value)} />
         </label>
         <p className="small muted">
-          {terms.trim().length} caracteres (mínimo {MIN_TERMS_CHARS}). El texto lo tiene que aprobar el abogado del cliente. Sin autorización y bases cargadas no se puede abrir la venta.
+          Dejalo vacío para usar las bases y condiciones generales del sitio. Si escribís algo acá, este sorteo muestra ese texto en lugar del general.
         </p>
 
         <h3>No ofrecer el sorteo en</h3>

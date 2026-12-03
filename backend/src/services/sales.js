@@ -13,14 +13,13 @@ function assertOpen(raffle, message) {
   throw new HttpError(409, message);
 }
 
-// Antes de abrir la venta el sorteo debe tener sus bases cargadas: sin eso no se puede
-// vender. El texto lo redacta y aprueba el abogado del cliente; acá solo se exige que exista.
+// Las bases y condiciones son un texto fijo del sitio (frontend/src/basesText.js): el sorteo no necesita
+// cargar las suyas para abrir la venta. Si un sorteo trae un texto propio (campo opcional), se muestra ese.
+// Acá quedan los requisitos que sí se exijan antes de abrir la venta (hoy, ninguno).
 const MIN_TERMS_CHARS = 100;
 
-function missingBeforeOpening({ terms }) {
-  const missing = [];
-  if (String(terms || '').trim().length < MIN_TERMS_CHARS) missing.push('las bases y condiciones');
-  return missing;
+function missingBeforeOpening() {
+  return [];
 }
 
 function assertCanOpen(raffle) {

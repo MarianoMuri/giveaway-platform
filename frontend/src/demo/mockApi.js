@@ -74,10 +74,8 @@ const cleanExcluded = (v) => {
 };
 db.raffles.forEach((r) => { r.excludedProvinces = [...DEFAULT_EXCLUDED]; });
 
-// Antes de abrir la venta: bases cargadas (mismas reglas que backend/src/services/sales.js)
-const missingBeforeOpening = (r) => [
-  ...(String(r.terms || '').trim().length >= 100 ? [] : ['las bases y condiciones']),
-];
+// Antes de abrir la venta (mismas reglas que backend/src/services/sales.js): hoy no se exige nada, las bases son un texto fijo
+const missingBeforeOpening = () => [];
 const raffleOr404 = (id) => { const r = db.raffles.find((x) => String(x.id) === String(id)); if (!r) throw new Err(404, { error: 'Sorteo no encontrado' }); return r; };
 const orderOr404 = (id) => { const o = db.orders.find((x) => x.id === id); if (!o) throw new Err(404, { error: 'Compra no encontrada' }); return o; };
 
