@@ -137,7 +137,7 @@ export default function LiveDraw() {
         <Link to="/admin/en-vivo" className="small">← Salir</Link>
         <button className="btn btn-ghost btn-sm" onClick={fullscreen}>Pantalla completa</button>
       </div>
-      <p className="live-prize">🚗 {raffle.prize}</p>
+      <p className="live-prize">🎁 {raffle.prize}</p>
       <h1 className="live-title">{raffle.title}</h1>
 
       <div className={`live-digits ${phase}`} aria-live="polite">

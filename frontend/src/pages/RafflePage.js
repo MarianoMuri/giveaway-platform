@@ -123,7 +123,7 @@ export default function RafflePage() {
       <Link to="/" className="small">← Volver</Link>
       <header className="buy-head">
         <h1 className="mt-sm">{raffle.title}</h1>
-        <p className="prize">🚗 {raffle.prize}</p>
+        <p className="prize">🎁 {raffle.prize}</p>
         <PrizeVideo url={raffle.videoUrl} label="Ver el video del premio" />
         <p className="muted small">Sorteo en vivo · {dateTime(raffle.drawDate)}</p>
       </header>
