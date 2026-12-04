@@ -10,6 +10,7 @@ import SalesProgress from '../../components/SalesProgress';
 import SearchPanel from '../../components/SearchPanel';
 import ActivityLog from '../../components/ActivityLog';
 import MediaUpload from '../../components/MediaUpload';
+import ProvincesEditor from '../../components/ProvincesEditor';
 import LegalPanel from '../../components/LegalPanel';
 import { missingBeforeOpening } from '../../legal';
 
@@ -359,6 +360,8 @@ export default function RaffleAdmin() {
           {nameResult && <span className={nameResult.type} role="status">{nameResult.text}</span>}
         </form>
       </section>
+
+      <ProvincesEditor raffle={raffle} onSaved={refresh} />
 
       <PackEditor raffleId={id} />
 
