@@ -370,3 +370,13 @@ th { color: var(--muted); font-weight: 500; font-size: .78rem; text-transform: u
 /* Botón flotante "Ver mis números" */
 .float-numbers { position: fixed; right: 16px; bottom: 16px; z-index: 800; display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .85rem; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 600; font-size: .8rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); text-decoration: none; transition: transform .15s, filter .15s; }
 .float-numbers:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+/* Compra: paneles más claros que el fondo para que se distingan los pasos (curso, chances, datos) */
+.buy-page .buy-courses, .buy-page .buy-packs, .buy-page .buy-form { background: #23232a; border: 1px solid #ffffff2b; border-radius: 18px; padding: 1.25rem; }
+.buy-page .buy-courses, .buy-page .buy-packs { margin-top: 1.25rem; }
+.buy-page .buy-form { margin-top: 1.25rem; }
+.buy-page .course-picker-btn, .buy-page .pack { background: #31313a; border-color: #ffffff38; }
+.buy-page .pack.featured { border-color: #e3262f99; }
+.buy-page .course-picker-btn.selected, .buy-page .pack.selected { background: #3a1f23; border-color: var(--primary); }
+.buy-page input, .buy-page select, .buy-page textarea { background: #15151a; border: 1px solid #ffffff45; }
+.buy-page input:focus, .buy-page select:focus { border-color: var(--primary); outline: none; }
