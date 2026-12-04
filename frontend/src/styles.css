@@ -372,10 +372,10 @@ th { color: var(--muted); font-weight: 500; font-size: .78rem; text-transform: u
 .float-numbers:hover { transform: translateY(-2px); filter: brightness(1.1); }
 
 /* Compra: paneles más claros que el fondo para que se distingan los pasos (curso, chances, datos) */
-.buy-page .buy-courses, .buy-page .buy-packs, .buy-page .buy-form { background: #23232a; border: 1px solid #ffffff2b; border-radius: 18px; padding: 1.25rem; }
+.buy-page .buy-courses, .buy-page .buy-packs, .buy-page .buy-form { background: #2b2b33; border: 1px solid #ffffff30; border-radius: 18px; padding: 1.25rem; }
 .buy-page .buy-courses, .buy-page .buy-packs { margin-top: 1.25rem; }
 .buy-page .buy-form { margin-top: 1.25rem; }
-.buy-page .course-picker-btn, .buy-page .pack { background: #31313a; border-color: #ffffff38; }
+.buy-page .course-picker-btn, .buy-page .pack { background: #3a3a44; border-color: #ffffff40; }
 .buy-page .pack.featured { border-color: #e3262f99; }
 .buy-page .course-picker-btn.selected, .buy-page .pack.selected { background: #3a1f23; border-color: var(--primary); }
 .buy-page input, .buy-page select, .buy-page textarea { background: #15151a; border: 1px solid #ffffff45; }
