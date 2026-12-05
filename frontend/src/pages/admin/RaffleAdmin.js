@@ -158,7 +158,8 @@ export default function RaffleAdmin() {
         let text;
         if (!r.found) text = `${o.buyerName}: Mercado Pago no tiene ningún pago para esta compra (no llegó a pagar).`;
         else if (r.approved) text = `${o.buyerName}: pago acreditado por ${money(r.payment.amount)}. Se asignaron los números y se envía el email.`;
-        else text = `${o.buyerName}: Mercado Pago informa ${mpStatusLabel[r.payment.status] || r.payment.status}, ${money(r.payment.amount)}${r.payment.paidAmount && Math.abs(r.payment.paidAmount - r.payment.amount) > 0.01 ? ` (el comprador pagó ${money(r.payment.paidAmount)})` : ''}.`;
+        else if (r.payment.status !== 'approved') text = `${o.buyerName}: Mercado Pago informa ${mpStatusLabel[r.payment.status] || r.payment.status}. No se cobró nada (monto de la compra: ${money(r.payment.amount)}).`;
+        else text = `${o.buyerName}: Mercado Pago informa ${mpStatusLabel[r.payment.status] || r.payment.status}, cobrado ${money(r.payment.amount)}${r.payment.paidAmount && Math.abs(r.payment.paidAmount - r.payment.amount) > 0.01 ? ` (el comprador pagó ${money(r.payment.paidAmount)})` : ''}.`;
         setMsg({ type: 'ok', text });
         refresh();
       })
@@ -588,8 +589,8 @@ export default function RaffleAdmin() {
                   {o.mpPaymentId || '-'}
                   {o.mpStatus && (
                     <div className="mt-sm">
-                      <strong>{mpStatusLabel[o.mpStatus] || o.mpStatus}</strong>{o.mpAmount != null && <> · cobrado {money(o.mpAmount)}</>}
-                      {o.mpPaidAmount != null && Math.abs(Number(o.mpPaidAmount) - Number(o.mpAmount)) > 0.01 && (
+                      <strong>{mpStatusLabel[o.mpStatus] || o.mpStatus}</strong>{o.mpAmount != null && <> · {o.mpStatus === 'approved' ? 'cobrado' : 'monto'} {money(o.mpAmount)}</>}
+                      {o.mpStatus === 'approved' && o.mpPaidAmount != null && Math.abs(Number(o.mpPaidAmount) - Number(o.mpAmount)) > 0.01 && (
                         <div className="muted">El comprador pagó {money(o.mpPaidAmount)} (intereses de cuotas o descuentos de Mercado Pago)</div>
                       )}
                     </div>
