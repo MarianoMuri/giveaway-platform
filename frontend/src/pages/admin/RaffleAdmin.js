@@ -24,6 +24,33 @@ const orderLabel = {
   refunded: 'Reintegrada', charged_back: 'Contracargo',
 };
 
+// Buscador de compras: sin mayúsculas ni acentos, y los números solo con sus dígitos
+const plain = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const digits = (v) => String(v ?? '').replace(/\D/g, '');
+
+function matchesOrder(o, q) {
+  const words = plain(q).trim().split(/\s+/).filter((w) => /[a-z0-9@]/.test(w)); // "$" suelto u otros signos no cuentan
+  if (!words.length) return true;
+  const text = plain([
+    o.buyerName, o.buyerEmail, o.buyerDni, o.buyerPhone, o.courseTitle, o.mpPaymentId, o.promoName, o.promoCode,
+    o.locality, orderLabel[o.status], o.chances && `${o.chances} chances`,
+  ].join(' '));
+  const nums = [o.buyerDni, o.buyerPhone, Math.round(Number(o.amount)), o.mpAmount && Math.round(Number(o.mpAmount)), o.chances].map(digits);
+  // Cada palabra tiene que aparecer en algún dato (así "gonzalez 35000" encuentra esa compra)
+  return words.every((w) => {
+    if (text.includes(w)) return true;
+    const d = digits(w);
+    if (!d || d.length !== w.replace(/[.\s$,-]/g, '').length) return false; // solo números (acepta "$ 35.000")
+    if (nums.some((n) => n && n.includes(d))) return true;
+    // Un número del sorteo: busca a quién le tocó
+    const n = Number(d);
+    return o.firstNumber != null && n >= o.firstNumber && n <= o.lastNumber;
+  });
+}
+
+// Orden de los filtros rápidos (solo se muestran los estados que tienen compras)
+const orderFilterKeys = ['approved', 'pending', 'needs_review', 'manual', 'rejected', 'refunded', 'charged_back'];
+
 const eventLabel = { ...orderLabel, approved: 'Pago acreditado', manual: 'Venta manual' };
 
 // Estado del pago según Mercado Pago
@@ -45,11 +72,10 @@ export default function RaffleAdmin() {
   const [segBy, setSegBy] = useState('province');
   const { data: seg } = useApi(`/admin/raffles/${id}/segments?by=${segBy}`, { auth: true, interval: 60000 });
   const { data: stats, reload: reloadStats } = useApi(`/admin/raffles/${id}/stats`, { auth: true, interval: 20000 });
+  // Se traen todas las compras y el filtro por estado y el buscador se aplican acá, al instante
   const [filter, setFilter] = useState('');
-  const { data: orders, reload: reloadOrders } = useApi(
-    `/admin/orders?raffleId=${id}${filter ? `&status=${filter}` : ''}`,
-    { auth: true }
-  );
+  const [query, setQuery] = useState('');
+  const { data: allOrders, reload: reloadOrders } = useApi(`/admin/orders?raffleId=${id}`, { auth: true });
   const emptyManual = { chances: '', courseId: '', amount: '', name: '', phone: '', dni: '', email: '', province: '', locality: '' };
   const [manual, setManual] = useState(emptyManual);
   const { data: courses } = useApi('/admin/courses', { auth: true });
@@ -77,6 +103,9 @@ export default function RaffleAdmin() {
   if (!raffle) return <div className="container"><p className="muted">Cargando…</p></div>;
 
   const refresh = () => { reloadRaffles(); reloadStats(); reloadOrders(); reloadFree(); };
+
+  const countByStatus = (allOrders || []).reduce((acc, o) => ({ ...acc, [o.status]: (acc[o.status] || 0) + 1 }), {});
+  const orders = (allOrders || []).filter((o) => (!filter || o.status === filter) && matchesOrder(o, query));
   const run = async (fn, ok) => {
     setMsg(null);
     try {
@@ -481,13 +510,31 @@ export default function RaffleAdmin() {
 
       <div className="row between mt-lg">
         <h3>Compras</h3>
-        <div className="row">
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">Todas</option>
-            {Object.entries(orderLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <button className="btn btn-ghost btn-sm" onClick={exportCsv}>Exportar listado completo (Excel)</button>
+        <button className="btn btn-ghost btn-sm" onClick={exportCsv}>Exportar listado completo (Excel)</button>
+      </div>
+      <div className="orders-tools mt-sm">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Buscar por nombre, apellido, DNI, teléfono, email, número del sorteo, monto, curso…"
+          aria-label="Buscar compras"
+        />
+        <div className="row filter-chips">
+          {[['', 'Todas'], ...orderFilterKeys.map((k) => [k, orderLabel[k]])].map(([k, label]) => (
+            (k === '' || countByStatus[k] || filter === k) && (
+              <button key={k || 'all'} type="button" className={`chip${filter === k ? ' chip-on' : ''}`} onClick={() => setFilter(k)}>
+                {label} <span className="chip-count">{k ? countByStatus[k] || 0 : (allOrders || []).length}</span>
+              </button>
+            )
+          ))}
         </div>
+        {(query || filter) && (
+          <div className="small muted">
+            {orders.length} {orders.length === 1 ? 'compra' : 'compras'} · {money(orders.reduce((a, o) => a + Number(o.amount), 0))}
+            {' '}<button type="button" className="linklike small" onClick={() => { setQuery(''); setFilter(''); }}>Limpiar</button>
+          </div>
+        )}
       </div>
       {csvText && (
         <div className="card mt">
@@ -556,7 +603,7 @@ export default function RaffleAdmin() {
                 </td>
               </tr>
             ))}
-            {orders && orders.length === 0 && <tr><td colSpan="8" className="muted">Sin compras.</td></tr>}
+            {allOrders && orders.length === 0 && <tr><td colSpan="8" className="muted">{query || filter ? 'Ninguna compra coincide con la búsqueda.' : 'Sin compras.'}</td></tr>}
           </tbody>
         </table>
       </div>

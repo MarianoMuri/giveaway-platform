@@ -380,3 +380,11 @@ th { color: var(--muted); font-weight: 500; font-size: .78rem; text-transform: u
 .buy-page .course-picker-btn.selected, .buy-page .pack.selected { background: #3a1f23; border-color: var(--primary); }
 .buy-page input, .buy-page select, .buy-page textarea { background: #15151a; border: 1px solid #ffffff45; }
 .buy-page input:focus, .buy-page select:focus { border-color: var(--primary); outline: none; }
+
+/* Buscador y filtros de compras (panel) */
+.orders-tools { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .8rem; }
+.orders-tools input[type="search"] { width: 100%; box-sizing: border-box; margin: 0; }
+.chip { background: transparent; color: var(--text); border: 1px solid #ffffff2a; border-radius: 99px; padding: .35rem .8rem; font-size: .85rem; cursor: pointer; }
+.chip:hover { border-color: #ffffff55; }
+.chip-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chip-count { opacity: .75; margin-left: .25rem; font-variant-numeric: tabular-nums; }
