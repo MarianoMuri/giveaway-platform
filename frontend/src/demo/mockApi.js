@@ -425,6 +425,26 @@ const routes = [
     Object.assign(o, { buyerEmail: b.email.trim().toLowerCase(), emailStatus: 'sent', emailLastError: null });
     return { result: 'sent', emailStatus: 'sent', buyerEmail: o.buyerEmail };
   }],
+  ['POST', /^\/admin\/orders\/([\w-]+)\/check-mp$/, ([id]) => {
+    const o = orderOr404(id);
+    if (!o.mpPaymentId) return { found: false, approved: false, order: o, payment: null };
+    const payment = { status: o.status === 'needs_review' || o.status === 'approved' ? 'approved' : o.status, amount: Number(o.amount), paidAmount: Number(o.amount) };
+    Object.assign(o, { mpStatus: payment.status, mpAmount: payment.amount, mpPaidAmount: payment.paidAmount });
+    let approved = false;
+    if (o.status === 'needs_review') {
+      assignNumbers(o);
+      Object.assign(o, { status: 'approved', emailStatus: 'sent' });
+      approved = true;
+    }
+    return { found: true, approved, order: o, payment };
+  }],
+  ['POST', /^\/admin\/orders\/([\w-]+)\/approve-review$/, ([id]) => {
+    const o = orderOr404(id);
+    if (o.status !== 'needs_review') throw new Err(409, { error: 'Solo se aprueban a mano las compras en "Revisar"' });
+    assignNumbers(o);
+    Object.assign(o, { status: 'approved', emailStatus: 'sent' });
+    return { approved: true, order: o, firstNumber: o.firstNumber, lastNumber: o.lastNumber };
+  }],
   // Simula el aviso de Mercado Pago (en la app real llega por webhook)
   ['POST', /^\/demo\/pay\/([\w-]+)$/, ([id], body) => {
     const o = orderOr404(id);

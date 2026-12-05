@@ -36,14 +36,22 @@ const ORDER_STATUS = {
   created: 'pending',
 };
 
+// amount: el importe de la venta (lo que se le cobró al comprador por la compra). Es el que se compara
+// con el de la orden. No se usa total_paid_amount para eso porque incluye lo que el comprador pagó de
+// más o de menos por su cuenta (intereses de cuotas, descuentos de Mercado Pago): con esos medios el
+// importe "pagado" nunca coincide aunque la venta esté bien cobrada.
+// paidAmount: lo que efectivamente pagó el comprador (solo informativo, para el panel).
 function fromOrder(o) {
+  const payments = (o.transactions && o.transactions.payments) || [];
+  const charged = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const paid = Number(o.total_paid_amount);
   return {
     id: String(o.id),
     status: ORDER_STATUS[o.status] || 'pending',
     statusDetail: o.status_detail,
     externalReference: o.external_reference,
-    amount: paid > 0 ? paid : Number(o.total_amount),
+    amount: charged > 0 ? charged : Number(o.total_amount),
+    paidAmount: paid > 0 ? paid : null,
   };
 }
 
@@ -129,6 +137,7 @@ const mp = {
       statusDetail: p.status_detail,
       externalReference: p.external_reference,
       amount: Number(p.transaction_amount),
+      paidAmount: p.transaction_details?.total_paid_amount != null ? Number(p.transaction_details.total_paid_amount) : null,
     };
   },
 };

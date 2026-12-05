@@ -133,6 +133,11 @@ const Order = sequelize.define('Order', {
   mpPreferenceId: DataTypes.STRING,
   mpPaymentId: DataTypes.STRING,
   mpStatusDetail: DataTypes.STRING,
+  // Lo último que informó Mercado Pago (para controlar el cobro desde el panel)
+  mpAmount: DataTypes.DECIMAL(12, 2), // importe cobrado por la venta
+  mpPaidAmount: DataTypes.DECIMAL(12, 2), // lo que pagó el comprador (puede incluir intereses de cuotas)
+  mpStatus: DataTypes.STRING(30), // approved, pending, rejected, refunded...
+  mpCheckedAt: DataTypes.DATE,
   PromoId: DataTypes.INTEGER, // referencia informativa (la promo se puede editar o borrar después)
   promoName: DataTypes.STRING(80), // copia: lo que se aplicó en esta compra
   promoCode: DataTypes.STRING(30),
