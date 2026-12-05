@@ -117,6 +117,34 @@ async function reverseOrder(order, payment, transaction, reasonOverride) {
   return { order, reversed: true, voided };
 }
 
+const ars = (n) => `$ ${Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`;
+
+// Lo que informó Mercado Pago queda guardado en la compra, para verlo desde el panel
+function mpFields(payment) {
+  return {
+    mpAmount: Number.isFinite(payment.amount) ? payment.amount.toFixed(2) : null,
+    mpPaidAmount: Number.isFinite(payment.paidAmount) ? payment.paidAmount.toFixed(2) : null,
+    mpStatus: payment.status || null,
+    mpCheckedAt: new Date(),
+  };
+}
+
+function paymentSummary(payment) {
+  let text = `Mercado Pago: ${ars(payment.amount)}`;
+  if (Number.isFinite(payment.paidAmount) && Math.abs(payment.paidAmount - payment.amount) > 0.01) {
+    text += ` (el comprador pagó ${ars(payment.paidAmount)}, con intereses o descuentos de Mercado Pago)`;
+  }
+  return text;
+}
+
+async function approveOrder(order, payment, transaction, detail) {
+  const range = await numbers.assignNumbers(order, transaction);
+  await order.update({ status: 'approved', mpPaymentId: payment.id, mpStatusDetail: payment.statusDetail, ...mpFields(payment) }, { transaction });
+  await addEvent(order, 'approved', detail, payment.id, transaction);
+  await emails.enqueue(order, transaction); // outbox: el mail queda pendiente en la misma transacción
+  return { order, ...range, approved: true };
+}
+
 async function confirmPackOrder(order, payment, transaction) {
   if (REVERSALS[payment.status]) {
     const same = order.mpPaymentId && order.mpPaymentId === payment.id;
@@ -127,21 +155,87 @@ async function confirmPackOrder(order, payment, transaction) {
 
   if (payment.status === 'approved') {
     if (Math.abs(payment.amount - Number(order.amount)) > 0.01) {
-      await order.update({ status: 'needs_review', mpPaymentId: payment.id, mpStatusDetail: 'monto_distinto' }, { transaction });
-      await addEvent(order, 'needs_review', 'El monto pagado no coincide con el de la compra', payment.id, transaction);
+      await order.update({ status: 'needs_review', mpPaymentId: payment.id, mpStatusDetail: 'monto_distinto', ...mpFields(payment) }, { transaction });
+      await addEvent(order, 'needs_review', `El monto cobrado no coincide con el de la compra (${ars(order.amount)}). ${paymentSummary(payment)}`, payment.id, transaction);
       return { order };
     }
-    const range = await numbers.assignNumbers(order, transaction);
-    await order.update({ status: 'approved', mpPaymentId: payment.id, mpStatusDetail: payment.statusDetail }, { transaction });
-    await addEvent(order, 'approved', 'Pago acreditado', payment.id, transaction);
-    await emails.enqueue(order, transaction); // outbox: el mail queda pendiente en la misma transacción
-    return { order, ...range, approved: true };
+    return approveOrder(order, payment, transaction, `Pago acreditado. ${paymentSummary(payment)}`);
   }
 
   // Rechazado / cancelado: se registra, pero la orden queda pendiente para que
   // el comprador pueda reintentar con otro medio desde el mismo checkout.
-  await order.update({ mpPaymentId: payment.id, mpStatusDetail: payment.statusDetail }, { transaction });
+  await order.update({ mpPaymentId: payment.id, mpStatusDetail: payment.statusDetail, ...mpFields(payment) }, { transaction });
   return { order };
 }
 
-module.exports = { createPurchase, confirmPackOrder, reverseOrder, cleanBuyer };
+/**
+ * Compra en "Revisar": el administrador la aprueba igual (por ejemplo, después de controlar el cobro).
+ * Vuelve a consultar a Mercado Pago: solo se aprueba si el pago sigue acreditado.
+ */
+async function approveReviewed(orderId) {
+  const order0 = await Order.findByPk(orderId);
+  if (!order0) throw new HttpError(404, 'Compra no encontrada');
+  if (order0.status !== 'needs_review') throw new HttpError(409, 'Solo se aprueban a mano las compras en "Revisar"');
+  const payment = await fetchPayment(order0.mpPaymentId);
+  if (payment.status !== 'approved') {
+    throw new HttpError(409, `Mercado Pago informa que ese pago no está acreditado (estado: ${payment.status}). No se puede aprobar.`);
+  }
+  const result = await sequelize.transaction(async (t) => {
+    const order = await Order.findByPk(orderId, { lock: t.LOCK.UPDATE, transaction: t });
+    if (order.status !== 'needs_review') throw new HttpError(409, 'La compra cambió de estado mientras tanto. Actualizá la pantalla.');
+    return approveOrder(order, payment, t, `Aprobada a mano desde el panel. ${paymentSummary(payment)}`);
+  });
+  result.email = emails.deliverSoon(result.order.id);
+  return result;
+}
+
+async function fetchPayment(id) {
+  if (!id) throw new HttpError(409, 'Esta compra todavía no tiene un pago de Mercado Pago');
+  try {
+    return await mp.getPayment(id);
+  } catch (e) {
+    throw new HttpError(503, 'No se pudo consultar a Mercado Pago. Reintentá en un momento.');
+  }
+}
+
+/**
+ * "Consultar Mercado Pago" desde el panel: trae el estado y el monto actuales del pago y los guarda.
+ * Si el pago está acreditado y la compra quedó pendiente o en "Revisar" por el monto,
+ * se procesa como si hubiera llegado el aviso (con el criterio de monto corregido).
+ */
+async function recheckOrder(orderId) {
+  const order0 = await Order.findByPk(orderId);
+  if (!order0) throw new HttpError(404, 'Compra no encontrada');
+  let paymentId = order0.mpPaymentId;
+  if (!paymentId) {
+    // Sin aviso todavía: se busca por la referencia de la compra
+    let found = [];
+    try {
+      found = await mp.searchPayments(order0.id);
+    } catch (e) {
+      throw new HttpError(503, 'No se pudo consultar a Mercado Pago. Reintentá en un momento.');
+    }
+    const best = found.find((p) => p.status === 'approved') || found[0];
+    if (!best) return { order: order0, found: false };
+    paymentId = best.id;
+  }
+  const payment = await fetchPayment(paymentId);
+  const result = await sequelize.transaction(async (t) => {
+    const order = await Order.findByPk(orderId, { lock: t.LOCK.UPDATE, transaction: t });
+    if (order.status === 'needs_review' && order.mpStatusDetail === 'monto_distinto' && payment.status === 'approved'
+      && Math.abs(payment.amount - Number(order.amount)) <= 0.01) {
+      return approveOrder(order, payment, t, `Acreditada al consultar Mercado Pago. ${paymentSummary(payment)}`);
+    }
+    if (order.status === 'pending' || REVERSALS[payment.status]) {
+      const r = await confirmPackOrder(order, payment, t);
+      if (!r.approved) await order.update(mpFields(payment), { transaction: t });
+      return r;
+    }
+    await order.update(mpFields(payment), { transaction: t });
+    return { order };
+  });
+  if (result.approved) result.email = emails.deliverSoon(result.order.id);
+  return { ...result, found: true, payment };
+}
+
+module.exports = { createPurchase, confirmPackOrder, reverseOrder, cleanBuyer, approveReviewed, recheckOrder };

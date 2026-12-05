@@ -26,6 +26,12 @@ const orderLabel = {
 
 const eventLabel = { ...orderLabel, approved: 'Pago acreditado', manual: 'Venta manual' };
 
+// Estado del pago según Mercado Pago
+const mpStatusLabel = {
+  approved: 'Acreditado', pending: 'Sin pagar', in_process: 'En proceso', rejected: 'Rechazado',
+  cancelled: 'Cancelado', refunded: 'Reintegrado', charged_back: 'Contracargo',
+};
+
 // <input type="datetime-local"> trabaja en hora local, sin zona: se convierte desde/hacia ISO
 const toLocalInput = (iso) => {
   if (!iso) return '';
@@ -113,6 +119,27 @@ export default function RaffleAdmin() {
     const email = window.prompt('Reenviar el email de confirmación a:', o.buyerEmail === '-' ? '' : o.buyerEmail);
     if (email === null) return;
     run(() => api(`/admin/orders/${o.id}/resend-email`, { method: 'POST', auth: true, body: { email } }), `Email reenviado a ${email}`);
+  };
+
+  // Consulta a Mercado Pago cuánto se cobró y en qué estado está el pago (sin entrar a la cuenta)
+  const checkMp = (o) => {
+    setMsg(null);
+    api(`/admin/orders/${o.id}/check-mp`, { method: 'POST', auth: true })
+      .then((r) => {
+        let text;
+        if (!r.found) text = `${o.buyerName}: Mercado Pago no tiene ningún pago para esta compra (no llegó a pagar).`;
+        else if (r.approved) text = `${o.buyerName}: pago acreditado por ${money(r.payment.amount)}. Se asignaron los números y se envía el email.`;
+        else text = `${o.buyerName}: Mercado Pago informa ${mpStatusLabel[r.payment.status] || r.payment.status}, ${money(r.payment.amount)}${r.payment.paidAmount && Math.abs(r.payment.paidAmount - r.payment.amount) > 0.01 ? ` (el comprador pagó ${money(r.payment.paidAmount)})` : ''}.`;
+        setMsg({ type: 'ok', text });
+        refresh();
+      })
+      .catch((e) => setMsg({ type: 'alert', text: e.message }));
+  };
+
+  // Aprobar a mano una compra en "Revisar" (el backend solo lo permite si el pago está acreditado)
+  const approveReview = (o) => {
+    if (!window.confirm(`¿Aprobar la compra de ${o.buyerName} por ${money(o.amount)}? Se le asignan ${o.chances} números y se le envía el email.`)) return;
+    run(() => api(`/admin/orders/${o.id}/approve-review`, { method: 'POST', auth: true }), `Compra de ${o.buyerName} aprobada`);
   };
 
   // Vuelve a poner en cola todos los emails fallidos; se envían de a poco, al ritmo que acepta el proveedor
@@ -510,7 +537,23 @@ export default function RaffleAdmin() {
                     </>
                   ) : <span className="muted">-</span>}
                 </td>
-                <td className="small">{o.mpPaymentId || '-'}</td>
+                <td className="small">
+                  {o.mpPaymentId || '-'}
+                  {o.mpStatus && (
+                    <div className="mt-sm">
+                      <strong>{mpStatusLabel[o.mpStatus] || o.mpStatus}</strong>{o.mpAmount != null && <> · cobrado {money(o.mpAmount)}</>}
+                      {o.mpPaidAmount != null && Math.abs(Number(o.mpPaidAmount) - Number(o.mpAmount)) > 0.01 && (
+                        <div className="muted">El comprador pagó {money(o.mpPaidAmount)} (intereses de cuotas o descuentos de Mercado Pago)</div>
+                      )}
+                    </div>
+                  )}
+                  {['pending', 'needs_review', 'approved'].includes(o.status) && (
+                    <div><button type="button" className="linklike small" onClick={() => checkMp(o)}>Consultar Mercado Pago</button></div>
+                  )}
+                  {o.status === 'needs_review' && (
+                    <div><button type="button" className="linklike small" onClick={() => approveReview(o)}>Aprobar compra</button></div>
+                  )}
+                </td>
               </tr>
             ))}
             {orders && orders.length === 0 && <tr><td colSpan="8" className="muted">Sin compras.</td></tr>}

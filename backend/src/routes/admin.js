@@ -18,6 +18,7 @@ const { streamRaffleCsv } = require('../services/export');
 const mpHealth = require('../services/mpHealth');
 const draw = require('../services/draw');
 const withdrawals = require('../services/withdrawals');
+const purchases = require('../services/purchases');
 const winnerAlert = require('../services/winnerAlert');
 const { segmentSales } = require('../services/segments');
 const sales = require('../services/sales');
@@ -236,6 +237,23 @@ router.get('/orders/:id/history', wrap(async (req, res) => {
   const events = await OrderEvent.findAll({ where: { OrderId: order.id }, order: [['createdAt', 'ASC'], ['id', 'ASC']] });
   const voided = await Chance.count({ where: { OrderId: order.id, status: 'void' } });
   res.json({ status: order.status, voidedAt: order.voidedAt, voidReason: order.voidReason, voidedNumbers: voided, events });
+}));
+
+// Consultar a Mercado Pago el estado y el monto actual del pago de una compra (sin entrar a la cuenta)
+router.post('/orders/:id/check-mp', wrap(async (req, res) => {
+  const r = await purchases.recheckOrder(req.params.id);
+  res.json({
+    found: r.found,
+    approved: !!r.approved,
+    order: r.order,
+    payment: r.payment ? { status: r.payment.status, statusDetail: r.payment.statusDetail, amount: r.payment.amount, paidAmount: r.payment.paidAmount } : null,
+  });
+}));
+
+// Aprobar a mano una compra en "Revisar" (solo si Mercado Pago confirma que el pago está acreditado)
+router.post('/orders/:id/approve-review', wrap(async (req, res) => {
+  const r = await purchases.approveReviewed(req.params.id);
+  res.json({ approved: true, order: r.order, firstNumber: r.firstNumber, lastNumber: r.lastNumber });
 }));
 
 // Arrepentimientos: lista, aprobar (devuelve el dinero por Mercado Pago y anula los números) y rechazar

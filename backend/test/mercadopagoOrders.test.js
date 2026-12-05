@@ -78,6 +78,87 @@ test('el estado de una orden se traduce al de un pago', () => {
   assert.equal(o('processed', { total_paid_amount: '1000.00' }).amount, 1000);
   assert.equal(o('refunded').amount, 1000);
   assert.equal(o('processed', { total_paid_amount: '1000.00' }).externalReference, 'x');
+  // con cuotas con interés el comprador paga más: el importe de la venta sigue siendo el de la orden
+  const cuotas = o('processed', { total_paid_amount: '41230.50', transactions: { payments: [{ amount: '35000.00', paid_amount: '41230.50' }] } });
+  assert.equal(cuotas.amount, 35000);
+  assert.equal(cuotas.paidAmount, 41230.5);
+});
+
+test('un pago en cuotas con interés se acredita y queda el detalle de lo cobrado', async () => {
+  const order = await Order.findByPk((await buy(5)).body.orderId);
+  const id = payOrder(order);
+  const paid = (Number(order.amount) * 1.18).toFixed(2);
+  orders[id] = { ...orders[id], total_paid_amount: paid, transactions: { payments: [{ amount: Number(order.amount).toFixed(2), paid_amount: paid }] } };
+  assert.equal((await orderWebhook(id)).status, 200);
+  await order.reload();
+  assert.equal(order.status, 'approved');
+  assert.equal(await Chance.count({ where: { OrderId: order.id } }), 5);
+  assert.equal(Number(order.mpAmount), Number(order.amount));
+  assert.equal(Number(order.mpPaidAmount), Number(paid));
+  assert.equal(order.mpStatus, 'approved');
+});
+
+test('consultar Mercado Pago destraba una compra que quedó en Revisar por el interés de las cuotas', async () => {
+  const login = await request(app).post('/api/admin/login').send({ email: 'admin@test', password: 'clave123' });
+  const auth = { Authorization: `Bearer ${login.body.token}` };
+  const order = await Order.findByPk((await buy(5)).body.orderId);
+  const id = payOrder(order);
+  // así la dejaba el criterio anterior (comparaba contra lo pagado con intereses)
+  await order.update({ status: 'needs_review', mpPaymentId: id, mpStatusDetail: 'monto_distinto' });
+  const paid = (Number(order.amount) * 1.2).toFixed(2);
+  orders[id] = { ...orders[id], total_paid_amount: paid, transactions: { payments: [{ amount: Number(order.amount).toFixed(2), paid_amount: paid }] } };
+
+  const r = await request(app).post(`/api/admin/orders/${order.id}/check-mp`).set(auth);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.approved, true);
+  assert.equal(r.body.payment.paidAmount, Number(paid));
+  await order.reload();
+  assert.equal(order.status, 'approved');
+  assert.equal(await Chance.count({ where: { OrderId: order.id } }), 5);
+
+  // consultar de nuevo no asigna números otra vez
+  assert.equal((await request(app).post(`/api/admin/orders/${order.id}/check-mp`).set(auth)).status, 200);
+  assert.equal(await Chance.count({ where: { OrderId: order.id } }), 5);
+});
+
+test('consultar una compra sin pago informa que no se encontró', async () => {
+  const login = await request(app).post('/api/admin/login').send({ email: 'admin@test', password: 'clave123' });
+  const auth = { Authorization: `Bearer ${login.body.token}` };
+  const order = await Order.findByPk((await buy(5)).body.orderId);
+  const saved = mp.searchPayments;
+  mp.searchPayments = async () => [];
+  try {
+    const r = await request(app).post(`/api/admin/orders/${order.id}/check-mp`).set(auth);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.found, false);
+  } finally {
+    mp.searchPayments = saved;
+  }
+  await order.reload();
+  assert.equal(order.status, 'pending');
+});
+
+test('aprobar a mano una compra en Revisar solo si el pago está acreditado', async () => {
+  const login = await request(app).post('/api/admin/login').send({ email: 'admin@test', password: 'clave123' });
+  const auth = { Authorization: `Bearer ${login.body.token}` };
+  const order = await Order.findByPk((await buy(5)).body.orderId);
+  const id = payOrder(order, { amount: 1 });
+  await orderWebhook(id);
+  await order.reload();
+  assert.equal(order.status, 'needs_review');
+  assert.equal(Number(order.mpAmount), 1);
+
+  orders[id] = { ...orders[id], status: 'refunded' };
+  assert.equal((await request(app).post(`/api/admin/orders/${order.id}/approve-review`).set(auth)).status, 409);
+
+  orders[id] = { ...orders[id], status: 'processed' };
+  const ok = await request(app).post(`/api/admin/orders/${order.id}/approve-review`).set(auth);
+  assert.equal(ok.status, 200);
+  await order.reload();
+  assert.equal(order.status, 'approved');
+  assert.equal(await Chance.count({ where: { OrderId: order.id } }), 5);
+  // ya aprobada: no se puede aprobar de nuevo
+  assert.equal((await request(app).post(`/api/admin/orders/${order.id}/approve-review`).set(auth)).status, 409);
 });
 
 test('el cuerpo de la orden usa montos con 2 decimales, un ítem y las URLs en config.online', () => {
