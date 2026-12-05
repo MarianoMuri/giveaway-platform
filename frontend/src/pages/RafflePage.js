@@ -38,6 +38,10 @@ export default function RafflePage() {
   useEffect(() => {
     if (packId === null && packs.length) setPackId((packs.find((p) => p.featured) || packs[0]).id);
   }, [packs, packId]);
+  // Arranca con el primer curso de la lista elegido (siempre el mismo), por si no leen que hay que elegir uno
+  useEffect(() => {
+    if (courseId === null && courses && courses.length) setCourseId(courses[0].id);
+  }, [courses, courseId]);
 
   // Medición: alguien mira el sorteo (una vez por sorteo)
   const raffleId = raffle?.id;
@@ -144,7 +148,7 @@ export default function RafflePage() {
           </p>
           <div className="buy-grid">
           <section className="step buy-courses" ref={coursesRef}>
-            <h2><span className="step-n">1</span> Elegí tu curso</h2>
+            <h2><span className="step-n">1</span> Tu curso <span className="small muted">(podés cambiarlo)</span></h2>
             <CoursePicker courses={courses} value={courseId} onPick={pickCourse} />
           </section>
 
