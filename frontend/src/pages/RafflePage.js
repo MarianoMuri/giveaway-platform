@@ -133,7 +133,7 @@ export default function RafflePage() {
       </header>
 
       {raffle.salesOpen === false || raffle.status !== 'active' ? (
-        <p className="alert">{raffle.status === 'active' ? 'La venta de este sorteo ya cerró. ¡Mucha suerte a todos los participantes!' : 'Este sorteo ya no está a la venta.'}</p>
+        <p className="alert">{raffle.status === 'active' ? 'La venta de cursos para este premio ya cerró. ¡Mucha suerte a todos los participantes!' : 'Este premio ya no está a la venta.'}</p>
       ) : (
         <>
           {raffle.salesCloseAt && (
