@@ -67,7 +67,7 @@ export default function OrderStatus() {
         <div className="ticket">
           <div className="small muted">Participás por</div>
           <div>{raffle.title} · {raffle.prize}</div>
-          <div className="small muted mt-sm">Fecha del sorteo</div>
+          <div className="small muted mt-sm">Fecha</div>
           <div>{dateTime(raffle.drawDate)}</div>
           <div className="small muted mt-sm">Curso</div>
           <div>{order.courseTitle}</div>
