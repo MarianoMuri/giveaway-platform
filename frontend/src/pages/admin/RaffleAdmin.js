@@ -382,7 +382,7 @@ export default function RaffleAdmin() {
         </div>
       )}
       {stats?.emailsPending > 1 && <p className="muted">{stats.emailsPending.toLocaleString('es-AR')} emails en cola de envío: salen de a poco, al ritmo que acepta el proveedor.</p>}
-      {stats?.winnerVoided && <p className="alert">Atención: el número ganador cargado quedó anulado por un reintegro o contracargo. Hay que sortear de nuevo.</p>}
+      {stats?.winnerVoided && <p className="alert">Atención: el número ganador cargado quedó anulado por un reintegro o contracargo. Hay que elegir al ganador de nuevo.</p>}
       {raffle.chancesGoal && <SalesProgress raffle={{ ...raffle, chancesSold: stats?.chancesSold || 0 }} />}
 
       <section className="card">
@@ -454,7 +454,7 @@ export default function RaffleAdmin() {
         {readiness && (
           <div className="mt">
             <p className={readiness.ready ? 'ok' : 'alert'}>
-              {readiness.ready ? 'Todo listo: la venta está cerrada y no queda nada pendiente. Se puede sortear.' : 'Todavía no está todo listo:'}
+              {readiness.ready ? 'Todo listo: la venta está cerrada y no queda nada pendiente. Se puede elegir al ganador.' : 'Todavía no está todo listo:'}
             </p>
             {!readiness.ready && <ul>{readiness.blockers.map((b) => <li key={b}>{b}</li>)}</ul>}
             <ul className="small">
