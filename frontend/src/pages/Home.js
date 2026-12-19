@@ -57,7 +57,7 @@ export default function Home() {
               <PrizeVideo url={r.videoUrl} label="Ver el video del premio" />
               <dl className="facts">
                 <div><dt>Desde</dt><dd>{r.fromPrice ? money(r.fromPrice) : '-'}</dd></div>
-                <div><dt>Sorteo</dt><dd>{dateShort(r.drawDate)}</dd></div>
+                <div><dt>Fecha</dt><dd>{dateShort(r.drawDate)}</dd></div>
               </dl>
               <p className="small muted">Comprás un curso digital y te regalamos chances para el sorteo.</p>
               {r.salesOpen === false ? (
