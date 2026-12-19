@@ -46,7 +46,7 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
   </td></tr>
   <tr><td style="padding:28px 24px 8px;text-align:center">
     <h1 style="margin:0 0 8px;font-size:24px;color:#18181b">¡Ya estás participando, ${esc(firstName)}!</h1>
-    <p style="margin:0;color:#52525b;font-size:15px">Recibimos tu pago. Estos son tus números para el sorteo del <strong>${esc(raffle.prize)}</strong>.</p>
+    <p style="margin:0;color:#52525b;font-size:15px">Recibimos tu pago. Estos son tus números para participar por <strong>${esc(raffle.prize)}</strong>.</p>
   </td></tr>
   <tr><td style="padding:16px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;border:2px solid ${color};border-radius:12px"><tr><td style="padding:18px;text-align:center">
