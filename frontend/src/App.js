@@ -1,4 +1,4 @@
-import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import brand from './brand';
 import { getToken, getRole, DEMO } from './api';
 import DemoPayment from './demo/DemoPayment';
@@ -80,6 +80,12 @@ function DemoBar() {
   );
 }
 
+// Los links viejos /sorteo/... siguen funcionando y llevan a /premio/...
+function OldRaffleLink({ rest = '' }) {
+  const { id } = useParams();
+  return <Navigate to={`/premio/${id}${rest}${window.location.search}`} replace />;
+}
+
 export default function App() {
   return (
     <>
@@ -90,13 +96,16 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/links" element={<Links />} />
           <Route path="/bases" element={<Bases />} />
-          <Route path="/sorteo/:id" element={<RafflePage />} />
-          <Route path="/sorteo/:id/bases" element={<Terms />} />
+          <Route path="/premio/:id" element={<RafflePage />} />
+          <Route path="/premio/:id/bases" element={<Terms />} />
+          <Route path="/sorteo/:id" element={<OldRaffleLink />} />
+          <Route path="/sorteo/:id/bases" element={<OldRaffleLink rest="/bases" />} />
+          <Route path="/sorteo/:id/participar-gratis" element={<OldRaffleLink rest="/participar-gratis" />} />
           <Route path="/compra/:id" element={<OrderStatus />} />
           <Route path="/arrepentimiento" element={<Arrepentimiento />} />
           <Route path="/mis-numeros" element={<MisNumeros />} />
           <Route path="/mis-compras" element={<Navigate to={`/mis-numeros${window.location.search}`} replace />} />
-          <Route path="/sorteo/:id/participar-gratis" element={<FreeEntry />} />
+          <Route path="/premio/:id/participar-gratis" element={<FreeEntry />} />
           <Route path="/participar-gratis/confirmar" element={<FreeEntryConfirm />} />
           {DEMO && <Route path="/demo-pago/:id" element={<DemoPayment />} />}
           <Route path="/admin/login" element={<Login />} />

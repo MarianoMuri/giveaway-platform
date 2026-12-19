@@ -30,8 +30,8 @@ export function shareMeta({ origin, pathname, brand, raffle }) {
   return { title, description: clean(description, 200), image, url: origin + pathname, siteName: name };
 }
 
-// Rutas donde conviene personalizar la vista previa: "/sorteo/<id>" (y solo esa)
+// Rutas donde conviene personalizar la vista previa: "/premio/<id>" (o la vieja "/sorteo/<id>") (y solo esa)
 export function raffleIdFromPath(pathname) {
-  const m = /^\/sorteo\/([0-9]+)\/?$/.exec(pathname);
+  const m = /^\/(?:premio|sorteo)\/([0-9]+)\/?$/.exec(pathname);
   return m ? m[1] : null;
 }

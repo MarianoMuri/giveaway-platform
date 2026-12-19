@@ -87,7 +87,7 @@ export default function OrderStatus() {
             {dl && dl !== 'loading' && <p className="alert small mt-sm">{dl}</p>}
           </>
         )}
-        {order.status === 'rejected' && <Link to={`/sorteo/${order.RaffleId}`} className="btn mt">Volver a intentar</Link>}
+        {order.status === 'rejected' && <Link to={`/premio/${order.RaffleId}`} className="btn mt">Volver a intentar</Link>}
         {done && raffle.youtubeUrl && <a href={raffle.youtubeUrl} className="btn mt" target="_blank" rel="noreferrer">Ver transmisión en vivo ▶</a>}
         {done && brand.social.whatsappChannel && (
           <a href={brand.social.whatsappChannel} className="btn btn-ghost mt" target="_blank" rel="noreferrer">Unite al canal de WhatsApp</a>

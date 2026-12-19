@@ -65,14 +65,14 @@ export default function Home() {
               ) : (
                 <>
                   {r.salesCloseAt && <p className="small muted">La venta cierra el {dateShort(r.salesCloseAt)} h</p>}
-                  <Link to={`/sorteo/${r.id}`} className="btn btn-lg">Quiero participar</Link>
+                  <Link to={`/premio/${r.id}`} className="btn btn-lg">Quiero participar</Link>
                   {r.freeEntryEnabled && (
-                    <p className="small muted mt-sm">Sin obligación de compra: también podés <Link to={`/sorteo/${r.id}/participar-gratis`}>participar gratis</Link>.</p>
+                    <p className="small muted mt-sm">Sin obligación de compra: también podés <Link to={`/premio/${r.id}/participar-gratis`}>participar gratis</Link>.</p>
                   )}
                 </>
               )}
               <div className="small muted mt">
-                <Link to={`/sorteo/${r.id}/bases`}>Bases y condiciones</Link>
+                <Link to={`/premio/${r.id}/bases`}>Bases y condiciones</Link>
               </div>
             </div>
           </article>

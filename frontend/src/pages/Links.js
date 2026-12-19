@@ -30,7 +30,7 @@ export default function Links() {
 
       <div className="link-list">
         {active.map((r) => (
-          <Link key={r.id} to={`/sorteo/${r.id}`} className="link-btn featured">
+          <Link key={r.id} to={`/premio/${r.id}`} className="link-btn featured">
             🎁 {r.title} — ¡Comprá tus números!
           </Link>
         ))}

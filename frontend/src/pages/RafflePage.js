@@ -249,7 +249,7 @@ export default function RafflePage() {
 
             <label className="check">
               <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-              <span>Acepto las <Link to={`/sorteo/${raffle.id}/bases`} target="_blank">bases y condiciones</Link> y soy mayor de 18 años.</span>
+              <span>Acepto las <Link to={`/premio/${raffle.id}/bases`} target="_blank">bases y condiciones</Link> y soy mayor de 18 años.</span>
             </label>
 
             {msg && <p className="alert">{msg}</p>}
@@ -261,7 +261,7 @@ export default function RafflePage() {
           </div>
           {raffle.freeEntryEnabled && (
             <p className="free-note">
-              <strong>Participar no requiere compra.</strong> Si preferís no comprar, <Link to={`/sorteo/${raffle.id}/participar-gratis`}>participá gratis</Link> con 1 número por DNI.
+              <strong>Participar no requiere compra.</strong> Si preferís no comprar, <Link to={`/premio/${raffle.id}/participar-gratis`}>participá gratis</Link> con 1 número por DNI.
             </p>
           )}
         </>

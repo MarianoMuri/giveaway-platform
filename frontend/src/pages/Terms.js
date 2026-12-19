@@ -11,7 +11,7 @@ export default function Terms() {
   if (!r) return <div className="container"><p className="muted">Cargando…</p></div>;
   return (
     <div className="container narrow">
-      <Link to={`/sorteo/${id}`} className="small">← Volver</Link>
+      <Link to={`/premio/${id}`} className="small">← Volver</Link>
       <h1 className="mt-sm">Bases y condiciones</h1>
       <h3>{r.title}</h3>
       <ul className="muted">
@@ -26,7 +26,7 @@ export default function Terms() {
         {r.freeEntryEnabled && (
           <li>
             <strong>Sin obligación de compra:</strong> también se puede participar gratis, con 1 número por DNI,
-            desde <Link to={`/sorteo/${id}/participar-gratis`}>la página de participación gratuita</Link>. El número se asigna al confirmar el email
+            desde <Link to={`/premio/${id}/participar-gratis`}>la página de participación gratuita</Link>. El número se asigna al confirmar el email
             y tiene las mismas posibilidades que los demás.
           </li>
         )}
