@@ -60,7 +60,7 @@ function cleanProvince(value) {
 // Rechaza la operación si el sorteo no está habilitado en esa provincia
 function assertAvailable(raffle, code) {
   if (!parseCodes(raffle.excludedProvinces).includes(code)) return;
-  throw new HttpError(409, `Por el momento este sorteo no está disponible en ${NAME.get(code)}`, { code: 'province_excluded' });
+  throw new HttpError(409, `Por el momento este premio no está disponible en ${NAME.get(code)}`, { code: 'province_excluded' });
 }
 
 module.exports = { PROVINCES, DEFAULT_EXCLUDED, parseCodes, cleanExcluded, cleanProvince, assertAvailable };

@@ -57,7 +57,7 @@ router.get('/raffles/:id', wrap(async (req, res) => {
     where: { id: req.params.id, status: { [Op.ne]: 'draft' } },
     attributes: publicFields,
   });
-  if (!raffle) return res.status(404).json({ error: 'Sorteo no encontrado' });
+  if (!raffle) return res.status(404).json({ error: 'Premio no encontrado' });
   res.json((await withPrices([raffle]))[0]);
 }));
 const buyLimiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
@@ -66,7 +66,7 @@ const quoteLimiter = rateLimit({ windowMs: 60 * 1000, limit: 60 });
 // Packs a la venta, con el total de "Duplicá" ya calculado por el backend
 router.get('/raffles/:id/packs', wrap(async (req, res) => {
   const config = await packs.getConfig(req.params.id);
-  if (config.raffle.status === 'draft') return res.status(404).json({ error: 'Sorteo no encontrado' });
+  if (config.raffle.status === 'draft') return res.status(404).json({ error: 'Premio no encontrado' });
   res.json(packs.publicView(config));
 }));
 
