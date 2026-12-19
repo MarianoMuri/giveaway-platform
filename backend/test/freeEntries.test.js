@@ -86,7 +86,7 @@ test('el número se asigna recién al confirmar el email', async () => {
   assert.equal(confirmed.status, 'confirmed');
   assert.equal(confirmed.number, ok.body.number);
   await waitFor(() => sent.length === 2); // aviso con el número
-  assert.equal(sent[1].subject, `Tu número para el sorteo: ${ok.body.number}`);
+  assert.equal(sent[1].subject, `Tu número para el premio: ${ok.body.number}`);
 });
 
 test('el link es idempotente: abrirlo dos veces devuelve el mismo número', async () => {
