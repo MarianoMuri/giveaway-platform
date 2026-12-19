@@ -18,7 +18,6 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">{brand.tagline}</p>
           <h1>
             {brand.name.split(' ').slice(0, -1).join(' ')}{' '}
             <span className="accent">{brand.name.split(' ').slice(-1)}</span>

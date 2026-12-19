@@ -26,7 +26,6 @@ export default function Links() {
         <div className="avatar avatar-text">{brand.name[0]}</div>
       )}
       <h1>{brand.name}</h1>
-      <p className="muted">{brand.tagline}</p>
       <Social size="lg" />
 
       <div className="link-list">
