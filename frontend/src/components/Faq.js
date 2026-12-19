@@ -13,7 +13,7 @@ export default function Faq({ raffle }) {
     ['¿Qué pasa si mi pago se rechaza?', 'No se te cobra ni se asignan números. Podés volver a intentar con otro medio de pago.'],
     ...(free ? [['¿Puedo participar sin comprar?', <>Sí. Tenés 1 número gratis por DNI: <Link to={`/sorteo/${raffle.id}/participar-gratis`}>participá acá</Link>.</>]] : []),
     ['¿Tengo un problema con mi compra, qué hago?', 'Escribinos por cualquiera de nuestras redes y lo resolvemos. Dejanos tu DNI, email y teléfono, y contanos qué pasó.'],
-    ['¿Quiénes pueden participar?', 'Mayores de 18 años con DNI argentino. Los detalles están en las bases y condiciones de cada sorteo.'],
+    ['¿Quiénes pueden participar?', 'Mayores de 18 años con DNI argentino. Los detalles están en las bases y condiciones de cada premio.'],
   ];
   return (
     <section className="faq">
