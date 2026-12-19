@@ -17,7 +17,7 @@ export default function Terms() {
       <h3>{r.title}</h3>
       <ul className="muted">
         <li>Premio: {r.prize}</li>
-        <li>Cada compra incluye un curso digital y chances de regalo para el sorteo.</li>
+        <li>Cada compra incluye un curso digital y chances de regalo para participar por el premio.</li>
         {(offer?.packs || []).map((p) => (
           <li key={p.id}>
             Pack de {p.chances} chances: {money(p.price)}
