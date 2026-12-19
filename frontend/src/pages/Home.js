@@ -50,7 +50,7 @@ export default function Home() {
           <article key={r.id} className="card raffle-card">
             {r.imageUrl && <img src={r.imageUrl} alt={r.prize} className={`raffle-img ${r.imageUrl === brand.logoUrl ? 'is-logo' : ''}`} />}
             <div className="raffle-body">
-              <span className="pill">Sorteo activo</span>
+              <span className="pill">Participá ahora</span>
               <h2>{r.title}</h2>
               <p className="prize">🎁 {r.prize}</p>
               {r.description && <p className="muted">{r.description}</p>}
