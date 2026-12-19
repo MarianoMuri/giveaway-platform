@@ -31,7 +31,7 @@ export default function Terms() {
           </li>
         )}
         <li>Los números se asignan de forma automática y consecutiva al acreditarse el pago, empezando por el 100000.</li>
-        {brand.location && <li>Las compras se realizan en {brand.location}, lugar habilitado para este sorteo.</li>}
+        {brand.location && <li>Las compras se realizan en {brand.location}.</li>}
         <li>Fecha del sorteo: {dateTime(r.drawDate)}</li>
       </ul>
       <div className="terms">{String(r.terms || '').trim() || BASES}</div>
