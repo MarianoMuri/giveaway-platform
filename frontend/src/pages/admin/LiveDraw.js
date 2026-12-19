@@ -166,7 +166,7 @@ export default function LiveDraw() {
 
       {!saleOpen && phase !== 'rolling' && (
         <div className="live-actions">
-          <label className="live-secs">Duración del sorteo (segundos)
+          <label className="live-secs">Duración de la elección (segundos)
             <span className="live-secs-ctl">
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => changeSecs(secs - 5)} aria-label="Menos segundos">−</button>
               <input type="number" min={MIN_SECS} max={MAX_SECS} value={secs} onChange={(e) => setSecs(e.target.value === '' ? '' : Number(e.target.value))} onBlur={() => changeSecs(secs)} />
@@ -174,13 +174,13 @@ export default function LiveDraw() {
             </span>
           </label>
           {redo && asking && (
-            <label className="live-reason">Motivo para repetir el sorteo (queda registrado)
+            <label className="live-reason">Motivo para repetir la elección (queda registrado)
               <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ej: el ganador no respondió en 48 horas" />
             </label>
           )}
           {!redo && <button className="btn live-btn" onClick={() => run()}>REVELAR GANADOR</button>}
           {redo && !asking && phase !== 'done' && <button className="btn live-btn" onClick={() => run(true)}>REVELAR GANADOR</button>}
-          {redo && !asking && <button className="btn btn-ghost" onClick={() => setAsking(true)}>Repetir sorteo</button>}
+          {redo && !asking && <button className="btn btn-ghost" onClick={() => setAsking(true)}>Repetir elección</button>}
           {redo && asking && <button className="btn live-btn" onClick={() => run()} disabled={reason.trim().length < 5}>SORTEAR DE NUEVO</button>}
         </div>
       )}

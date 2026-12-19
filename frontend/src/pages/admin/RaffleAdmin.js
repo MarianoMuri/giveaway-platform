@@ -82,7 +82,7 @@ export default function RaffleAdmin() {
   const { data: freeList, reload: reloadFree } = useApi(`/admin/raffles/${id}/free-entries`, { auth: true });
   const [history, setHistory] = useState({}); // historial de estados por compra (se carga al abrirlo)
   const [closeAt, setCloseAt] = useState(null); // null = sin tocar (se muestra el valor guardado)
-  const [drawAt, setDrawAt] = useState(null); // idem para la fecha del sorteo
+  const [drawAt, setDrawAt] = useState(null); // idem para la fecha de la transmisión
   const [drawBusy, setDrawBusy] = useState(false);
   const [nameForm, setNameForm] = useState(null); // { title, prize, imageUrl } mientras se edita; null = sin cambios
   const [nameBusy, setNameBusy] = useState(false);
@@ -230,12 +230,12 @@ export default function RaffleAdmin() {
   const saveDrawAt = async (e) => {
     e.preventDefault();
     const value = drawAt === null ? toLocalInput(raffle.drawDate) : drawAt;
-    if (!value) { setDrawResult({ type: 'alert', text: 'Poné una fecha y hora para el sorteo.' }); return; }
+    if (!value) { setDrawResult({ type: 'alert', text: 'Poné una fecha y hora para la transmisión.' }); return; }
     setDrawBusy(true);
     setDrawResult(null);
     const ok = await run(
       () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { drawDate: new Date(value).toISOString() } }),
-      'Fecha del sorteo guardada'
+      'Fecha de la transmisión guardada'
     );
     if (ok) setDrawAt(null);
     setDrawResult(ok ? { type: 'ok', text: '✓ Guardado' } : { type: 'alert', text: 'No se pudo guardar. Mirá el aviso al principio de la página.' });
@@ -299,7 +299,7 @@ export default function RaffleAdmin() {
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
     a.href = url;
-    a.download = `compradores-sorteo-${id}.csv`;
+    a.download = `compradores-premio-${id}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -307,7 +307,7 @@ export default function RaffleAdmin() {
 
   return (
     <div className="container">
-      <Link to="/admin" className="small">← Todos los sorteos</Link>
+      <Link to="/admin" className="small">← Todos los premios</Link>
       <div className="row between mt-sm">
         <div>
           <h1>{raffle.title}</h1>
@@ -386,10 +386,10 @@ export default function RaffleAdmin() {
       {raffle.chancesGoal && <SalesProgress raffle={{ ...raffle, chancesSold: stats?.chancesSold || 0 }} />}
 
       <section className="card">
-        <h3>Dónde se ve este sorteo</h3>
+        <h3>Dónde se ve este premio</h3>
         <p className="muted small">No se borra nada: podés volver a mostrarlo cuando quieras.</p>
         <p>
-          Lista de Angelo (sorteo en vivo): <strong>{raffle.liveHidden ? 'oculto' : 'visible'}</strong>{' '}
+          Lista de Angelo (transmisión en vivo): <strong>{raffle.liveHidden ? 'oculto' : 'visible'}</strong>{' '}
           <button className="btn btn-ghost btn-sm" onClick={() => toggleFlag('liveHidden', 'Ahora Angelo no lo ve', 'Ahora Angelo lo ve')}>
             {raffle.liveHidden ? 'Mostrar a Angelo' : 'Ocultar a Angelo'}
           </button>
@@ -406,7 +406,7 @@ export default function RaffleAdmin() {
       <section className="card">
         <h3>Nombre, premio, descripción, foto y video</h3>
         <form className="row" onSubmit={saveName}>
-          <label>Nombre del sorteo
+          <label>Nombre del premio
             <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), title: e.target.value }))} />
           </label>
           <label>Premio
@@ -431,12 +431,12 @@ export default function RaffleAdmin() {
       <SearchPanel raffleId={id} />
 
       <section className="card readiness">
-        <h3>Cierre de venta y control previo al sorteo</h3>
+        <h3>Cierre de venta y control previo a la transmisión</h3>
         <form className="row" onSubmit={saveDrawAt}>
-          <label>Fecha y hora del sorteo (se muestra en la portada)
+          <label>Fecha y hora de la transmisión (se muestra en la portada)
             <input type="datetime-local" value={drawAt === null ? toLocalInput(raffle.drawDate) : drawAt} onChange={(e) => setDrawAt(e.target.value)} />
           </label>
-          <button className="btn btn-ghost" disabled={drawBusy}>{drawBusy ? 'Guardando…' : 'Guardar fecha del sorteo'}</button>
+          <button className="btn btn-ghost" disabled={drawBusy}>{drawBusy ? 'Guardando…' : 'Guardar fecha de la transmisión'}</button>
           {drawResult && <span className={drawResult.type} role="status">{drawResult.text}</span>}
         </form>
         <form className="row" onSubmit={saveCloseAt}>
@@ -493,12 +493,12 @@ export default function RaffleAdmin() {
 
         <form className="card" onSubmit={drawWinner}>
           <h3>Cargar ganador a mano</h3>
-          <p className="small muted">Para cuando el sorteo se hizo por otro medio. Si lo hacés desde acá con la pantalla en vivo, no hace falta.</p>
+          <p className="small muted">Para cuando el ganador se eligió por otro medio. Si lo hacés desde acá con la pantalla en vivo, no hace falta.</p>
           {raffle.status !== 'drawn' && <p className="small muted">Se carga con la venta cerrada.</p>}
           {raffle.winnerNumber && <p>Ganador cargado: <strong className="gold">{raffle.winnerNumber}</strong></p>}
           {raffle.status === 'drawn' && <label>Motivo del cambio (obligatorio)<input value={redoReason} onChange={(e) => setRedoReason(e.target.value)} /></label>}
           <label>Número que salió en el vivo<input required type="number" min="100000" value={winnerInput} onChange={(e) => { setWinnerInput(e.target.value); setConfirming(false); }} /></label>
-          {confirming && <p className="alert small">¿Confirmás el {winnerInput} como ganador? El sorteo pasa a "Sorteado".</p>}
+          {confirming && <p className="alert small">¿Confirmás el {winnerInput} como ganador? El premio pasa a "Con ganador".</p>}
           <button className="btn btn-block">{confirming ? `Sí, confirmar el ${winnerInput}` : 'Cargar ganador'}</button>
           {winner && (
             <div className="ticket mt">
@@ -522,7 +522,7 @@ export default function RaffleAdmin() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por nombre, apellido, DNI, teléfono, email, número del sorteo, monto, curso…"
+          placeholder="Buscar por nombre, apellido, DNI, teléfono, email, número, monto, curso…"
           aria-label="Buscar compras"
         />
         <div className="row filter-chips">
