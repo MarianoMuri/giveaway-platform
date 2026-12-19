@@ -125,6 +125,10 @@ router.patch('/raffles/:id', wrap(async (req, res) => {
       if (changes[k] && changes[k].length > 500) throw new HttpError(400, 'El link es demasiado largo');
     }
   }
+  if ('description' in changes) {
+    changes.description = String(changes.description ?? '').trim() || null;
+    if (changes.description && changes.description.length > 3000) throw new HttpError(400, 'La descripción es demasiado larga (máximo 3000 letras)');
+  }
   for (const k of ['liveEnabled', 'liveHidden', 'publicHidden']) {
     if (k in changes && typeof changes[k] !== 'boolean') throw new HttpError(400, 'Valor inválido');
   }

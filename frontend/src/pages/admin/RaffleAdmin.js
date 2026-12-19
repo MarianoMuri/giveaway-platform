@@ -212,14 +212,15 @@ export default function RaffleAdmin() {
     e.preventDefault();
     const title = (nameForm?.title ?? raffle.title).trim();
     const prize = (nameForm?.prize ?? raffle.prize).trim();
+    const description = (nameForm?.description ?? raffle.description ?? '').trim();
     const imageUrl = (nameForm?.imageUrl ?? raffle.imageUrl ?? '').trim();
     const videoUrl = (nameForm?.videoUrl ?? raffle.videoUrl ?? '').trim();
     if (!title || !prize) { setNameResult({ type: 'alert', text: 'El nombre y el premio no pueden quedar vacíos.' }); return; }
     setNameBusy(true);
     setNameResult(null);
     const ok = await run(
-      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize, imageUrl, videoUrl } }),
-      'Nombre, premio, foto y video guardados'
+      () => api(`/admin/raffles/${id}`, { method: 'PATCH', auth: true, body: { title, prize, description, imageUrl, videoUrl } }),
+      'Nombre, premio, descripción, foto y video guardados'
     );
     if (ok) setNameForm(null);
     setNameResult(ok ? { type: 'ok', text: '✓ Guardado' } : { type: 'alert', text: 'No se pudo guardar. Mirá el aviso al principio de la página.' });
@@ -403,17 +404,20 @@ export default function RaffleAdmin() {
       </section>
 
       <section className="card">
-        <h3>Nombre, premio, foto y video del sorteo</h3>
+        <h3>Nombre, premio, descripción, foto y video</h3>
         <form className="row" onSubmit={saveName}>
           <label>Nombre del sorteo
-            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), title: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.title ?? raffle.title} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), title: e.target.value }))} />
           </label>
           <label>Premio
-            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), prize: e.target.value }))} />
+            <input maxLength={200} value={nameForm?.prize ?? raffle.prize} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), prize: e.target.value }))} />
           </label>
-          <MediaUpload kind="image" label="Foto del premio" value={nameForm?.imageUrl ?? raffle.imageUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), imageUrl: v }))} />
-          <MediaUpload kind="video" label="Video del premio (opcional)" value={nameForm?.videoUrl ?? raffle.videoUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), videoUrl: v }))} />
-          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre, premio, foto y video'}</button>
+          <label>Descripción (el texto que se ve debajo del premio en la página)
+            <textarea rows={7} maxLength={3000} value={nameForm?.description ?? raffle.description ?? ''} onChange={(e) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), description: e.target.value }))} />
+          </label>
+          <MediaUpload kind="image" label="Foto del premio" value={nameForm?.imageUrl ?? raffle.imageUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), imageUrl: v }))} />
+          <MediaUpload kind="video" label="Video del premio (opcional)" value={nameForm?.videoUrl ?? raffle.videoUrl ?? ''} onChange={(v) => setNameForm((f) => ({ ...(f || { title: raffle.title, prize: raffle.prize, description: raffle.description || '', imageUrl: raffle.imageUrl || '', videoUrl: raffle.videoUrl || '' }), videoUrl: v }))} />
+          <button className="btn btn-ghost" disabled={nameBusy || !nameForm}>{nameBusy ? 'Guardando…' : 'Guardar nombre, premio, descripción, foto y video'}</button>
           {nameResult && <span className={nameResult.type} role="status">{nameResult.text}</span>}
         </form>
       </section>
