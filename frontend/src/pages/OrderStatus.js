@@ -50,7 +50,7 @@ export default function OrderStatus() {
 
         {done && (
           <div className="numbers-box">
-            <div className="small muted">Tus números para el sorteo</div>
+            <div className="small muted">Tus números para el premio</div>
             {order.firstNumber === order.lastNumber ? (
               <div className="numbers-range"><strong>{order.firstNumber}</strong></div>
             ) : (
