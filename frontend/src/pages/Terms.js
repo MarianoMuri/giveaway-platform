@@ -26,7 +26,7 @@ export default function Terms() {
         ))}
         {r.freeEntryEnabled && (
           <li>
-            <strong>Sin obligación de compra:</strong> también se puede participar gratis, con 1 número por DNI y por sorteo,
+            <strong>Sin obligación de compra:</strong> también se puede participar gratis, con 1 número por DNI,
             desde <Link to={`/sorteo/${id}/participar-gratis`}>la página de participación gratuita</Link>. El número se asigna al confirmar el email
             y tiene las mismas posibilidades que los demás.
           </li>
