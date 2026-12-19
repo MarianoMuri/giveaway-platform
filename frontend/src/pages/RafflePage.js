@@ -129,7 +129,7 @@ export default function RafflePage() {
         <h1 className="mt-sm">{raffle.title}</h1>
         <p className="prize">🎁 {raffle.prize}</p>
         <PrizeVideo url={raffle.videoUrl} label="Ver el video del premio" />
-        <p className="muted small">Sorteo en vivo · {dateTime(raffle.drawDate)}</p>
+        <p className="muted small">Transmisión en vivo · {dateTime(raffle.drawDate)}</p>
       </header>
 
       {raffle.salesOpen === false || raffle.status !== 'active' ? (
