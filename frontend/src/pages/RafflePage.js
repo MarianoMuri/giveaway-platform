@@ -143,7 +143,7 @@ export default function RafflePage() {
             </>
           )}
           <p className="explain">
-            Comprás un <strong>curso digital</strong> y te regalamos <strong>chances</strong> para el sorteo.
+            Comprás un <strong>curso digital</strong> y te regalamos <strong>chances</strong> para participar por el premio.
             Tus números se asignan solos, en orden, apenas se acredita el pago.
           </p>
           <div className="buy-grid">
