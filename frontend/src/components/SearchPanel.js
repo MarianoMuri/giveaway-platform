@@ -58,7 +58,7 @@ export default function SearchPanel({ raffleId }) {
             ? <>Número <strong>{res.query}</strong>: <strong>{res.match.status === 'valid' ? 'válido' : 'anulado'}</strong>
                 {res.match.status === 'void' && <> · {res.match.voidReason || 'sin motivo'}{res.match.voidedAt && ` · ${dateTime(res.match.voidedAt)}`}</>}
                 {res.match.source === 'free' ? ' · participación gratuita' : ' · compra'}</>
-            : <>No hay un número {res.query} en este sorteo.</>}
+            : <>No hay un número {res.query} en este premio.</>}
         </p>
       )}
       {res && res.type !== 'number' && res.results.length === 0 && <p className="mt muted">Sin resultados.</p>}

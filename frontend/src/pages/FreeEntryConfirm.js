@@ -29,13 +29,13 @@ export default function FreeEntryConfirm() {
           <div className="numbers-range"><strong>{result.number}</strong></div>
         </div>
         <div className="ticket">
-          <div className="small muted">Sorteo</div>
+          <div className="small muted">Participás por</div>
           <div>{result.raffle.title} · {result.raffle.prize}</div>
-          <div className="small muted mt-sm">Fecha del sorteo</div>
+          <div className="small muted mt-sm">Fecha</div>
           <div>{dateTime(result.raffle.drawDate)}</div>
         </div>
         <p className="small muted mt">Guardá este número (también te lo mandamos por email). Si ganás, vas a tener que acreditar tu identidad con el DNI.</p>
-        {result.raffle.youtubeUrl && <a href={result.raffle.youtubeUrl} className="btn mt" target="_blank" rel="noreferrer">Ver el sorteo en vivo ▶</a>}
+        {result.raffle.youtubeUrl && <a href={result.raffle.youtubeUrl} className="btn mt" target="_blank" rel="noreferrer">Ver transmisión en vivo ▶</a>}
         <Link to="/" className="btn btn-ghost mt">Volver al inicio</Link>
       </div>
     </div>

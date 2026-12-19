@@ -86,7 +86,7 @@ function validateConfig(input) {
 
 async function getConfig(raffleId) {
   const raffle = await Raffle.findByPk(raffleId);
-  if (!raffle) throw new HttpError(404, 'Sorteo no encontrado');
+  if (!raffle) throw new HttpError(404, 'Premio no encontrado');
   const packs = await Pack.findAll({ where: { RaffleId: raffle.id }, order: [['position', 'ASC'], ['chances', 'ASC']] });
   return { raffle, packs, offer: offerOf(raffle), promos: await promos.listForRaffle(raffle.id) };
 }
@@ -98,12 +98,12 @@ async function saveConfig(raffleId, input) {
   const { packs, offer } = validateConfig(input);
   return sequelize.transaction(async (transaction) => {
     const raffle = await Raffle.findByPk(raffleId, { transaction });
-    if (!raffle) throw new HttpError(404, 'Sorteo no encontrado');
+    if (!raffle) throw new HttpError(404, 'Premio no encontrado');
     const current = await Pack.findAll({ where: { RaffleId: raffle.id }, transaction });
     const byId = new Map(current.map((p) => [p.id, p]));
 
     for (const p of packs) {
-      if (p.id && !byId.has(p.id)) throw new HttpError(400, `El pack ${p.id} no pertenece a este sorteo`);
+      if (p.id && !byId.has(p.id)) throw new HttpError(400, `El pack ${p.id} no pertenece a este premio`);
     }
     const keep = new Set(packs.filter((p) => p.id).map((p) => p.id));
     // Primero se borran los que salen, para que un cambio de cantidades no choque
@@ -168,7 +168,7 @@ function publicView({ packs, offer, promos: allPromos = [], raffle }) {
 
 async function quoteForRaffle(raffleId, { packId, double, code }) {
   const { raffle, packs: list, offer, promos: allPromos } = await getConfig(raffleId);
-  sales.assertOpen(raffle, 'El sorteo no está a la venta');
+  sales.assertOpen(raffle, 'Este premio no está a la venta');
   const pack = list.find((p) => p.id === Number(packId));
   if (!pack) throw new HttpError(400, 'Pack inválido');
   const q = quote({ pack, offer, double: double === true });

@@ -9,7 +9,7 @@ function isOpen(raffle, now = new Date()) {
 
 function assertOpen(raffle, message) {
   if (isOpen(raffle)) return;
-  if (raffle.status === 'active') throw new HttpError(409, 'La venta de este sorteo ya cerró');
+  if (raffle.status === 'active') throw new HttpError(409, 'La venta de este premio ya cerró');
   throw new HttpError(409, message);
 }
 

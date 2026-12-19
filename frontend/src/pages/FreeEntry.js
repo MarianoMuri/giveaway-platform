@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useApi } from '../hooks';
 import { api, DEMO } from '../api';
 import Turnstile from '../components/Turnstile';
@@ -33,7 +33,7 @@ export default function FreeEntry() {
   const onToken = useCallback((t) => setCaptchaToken(t), []);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
-  if (error) return <div className="container"><p className="alert">Sorteo no encontrado.</p></div>;
+  if (error) return <div className="container"><p className="alert">No encontramos esta página.</p></div>;
   if (!raffle) return <div className="container"><p className="muted">Cargando…</p></div>;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -55,15 +55,16 @@ export default function FreeEntry() {
 
   const closed = raffle.status !== 'active' || raffle.salesOpen === false || !raffle.freeEntryEnabled;
 
+  // Si la participación gratuita está cerrada, no se muestra la página: se vuelve a la portada
+  if (closed) return <Navigate to="/" replace />;
+
   return (
     <div className="container narrow">
-      <Link to={`/sorteo/${raffle.id}`} className="small">← Volver al sorteo</Link>
+      <Link to={`/premio/${raffle.id}`} className="small">← Volver</Link>
       <h1 className="mt-sm">Participá gratis</h1>
       <p className="muted">{raffle.title} · {raffle.prize}</p>
 
-      {closed ? (
-        <p className="alert">La participación gratuita no está disponible para este sorteo.</p>
-      ) : state === 'sent' ? (
+      {state === 'sent' ? (
         <div className="ok">
           <strong>¡Casi listo!</strong> Te enviamos un email a <strong>{form.email}</strong>. Abrí el link para confirmar y recibir tu número.
           <div className="small mt-sm">Revisá también la carpeta de spam. El link vence en 24 horas.</div>
@@ -86,7 +87,7 @@ export default function FreeEntry() {
           <Turnstile onToken={onToken} />
           <label className="check mt-sm">
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-            <span className="small">Soy mayor de 18 años y acepto las <Link to={`/sorteo/${raffle.id}/bases`}>bases y condiciones</Link>. Usan mis datos para este sorteo y, sin identificarme, para estadísticas.</span>
+            <span className="small">Soy mayor de 18 años y acepto las <Link to={`/premio/${raffle.id}/bases`}>bases y condiciones</Link>. Usan mis datos para este sorteo y, sin identificarme, para estadísticas.</span>
           </label>
           {msg && <p className="alert small mt-sm">{msg}</p>}
           <button className="btn btn-lg btn-block mt" disabled={state === 'sending'}>{state === 'sending' ? 'Enviando…' : 'Quiero mi número gratis'}</button>

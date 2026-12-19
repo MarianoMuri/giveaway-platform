@@ -62,7 +62,7 @@ export default function Winners() {
         <form className="card row" onSubmit={save}>
           <h3>{editing === 'new' ? 'Nuevo ganador' : 'Editar ganador'}</h3>
           <label>Premio *<input maxLength={200} value={form.prize} onChange={set('prize')} placeholder="Ej: Moto KTM 390" /></label>
-          <label>Nombre del sorteo<input maxLength={200} value={form.title} onChange={set('title')} /></label>
+          <label>Nombre del premio<input maxLength={200} value={form.title} onChange={set('title')} /></label>
           <label>Nombre del ganador<input maxLength={120} value={form.winnerName} onChange={set('winnerName')} /></label>
           <label>Número ganador<input maxLength={20} value={form.winnerNumber} onChange={set('winnerNumber')} /></label>
           <label>Fecha<input type="date" value={form.wonAt} onChange={set('wonAt')} /></label>

@@ -14,7 +14,7 @@ export default function Withdrawals() {
 
   async function approve(w) {
     const o = w.order;
-    const aviso = o?.raffle?.status === 'drawn' ? ' El sorteo ya se hizo.' : '';
+    const aviso = o?.raffle?.status === 'drawn' ? ' Ya se eligió al ganador.' : '';
     if (!window.confirm(`Vas a devolver ${money(o.amount)} a ${o.buyerName} y anular sus ${o.chances} chances.${aviso} ¿Confirmás?`)) return;
     setBusy(w.id);
     setMsg(null);
@@ -52,14 +52,14 @@ export default function Withdrawals() {
       {!rows ? <p className="muted">Cargando…</p> : rows.length === 0 ? <p className="muted">No hay solicitudes.</p> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Solicitud</th><th>Comprador</th><th>Compra</th><th>Sorteo</th><th>Estado</th><th /></tr></thead>
+            <thead><tr><th>Solicitud</th><th>Comprador</th><th>Compra</th><th>Premio</th><th>Estado</th><th /></tr></thead>
             <tbody>
               {rows.map((w) => (
                 <tr key={w.id}>
                   <td>{w.code}<div className="small muted">{dateTime(w.createdAt)}</div></td>
                   <td>{w.order ? w.order.buyerName : <em>Sin compra</em>}<div className="small muted">DNI {w.dni} · {w.email}</div></td>
                   <td>{w.order ? <>{w.order.courseTitle}<div className="small muted">{w.order.chances} chances · {money(w.order.amount)} · {w.order.paidWithMp ? 'Mercado Pago' : 'carga manual'}</div></> : <span className="small muted">No coincide ninguna compra: escribile al comprador.</span>}</td>
-                  <td>{w.order?.raffle ? <>{w.order.raffle.title}<div className="small muted">{w.order.raffle.status === 'drawn' ? 'Ya sorteado' : 'Sin sortear'}</div></> : '-'}</td>
+                  <td>{w.order?.raffle ? <>{w.order.raffle.title}<div className="small muted">{w.order.raffle.status === 'drawn' ? 'Con ganador' : 'Sin ganador'}</div></> : '-'}</td>
                   <td>{LABEL[w.status]}{w.note && <div className="small muted">{w.note}</div>}</td>
                   <td>
                     {w.status === 'pending' && (

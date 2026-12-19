@@ -63,7 +63,7 @@ export default function RafflePage() {
     return () => { alive = false; };
   }, [appliedCode, packId, doubleOn, raffleId, packs]);
 
-  if (error) return <div className="container"><p className="alert">Sorteo no encontrado.</p></div>;
+  if (error) return <div className="container"><p className="alert">No encontramos esta página.</p></div>;
   if (!raffle || !offer || !courses) return <div className="container"><p className="muted">Cargando…</p></div>;
 
   const pack = packs.find((p) => p.id === packId);
@@ -129,11 +129,11 @@ export default function RafflePage() {
         <h1 className="mt-sm">{raffle.title}</h1>
         <p className="prize">🎁 {raffle.prize}</p>
         <PrizeVideo url={raffle.videoUrl} label="Ver el video del premio" />
-        <p className="muted small">Sorteo en vivo · {dateTime(raffle.drawDate)}</p>
+        <p className="muted small">Transmisión en vivo · {dateTime(raffle.drawDate)}</p>
       </header>
 
       {raffle.salesOpen === false || raffle.status !== 'active' ? (
-        <p className="alert">{raffle.status === 'active' ? 'La venta de este sorteo ya cerró. ¡Mucha suerte a todos los participantes!' : 'Este sorteo ya no está a la venta.'}</p>
+        <p className="alert">{raffle.status === 'active' ? 'La venta de cursos para este premio ya cerró. ¡Mucha suerte a todos los participantes!' : 'Este premio ya no está a la venta.'}</p>
       ) : (
         <>
           {raffle.salesCloseAt && (
@@ -143,7 +143,7 @@ export default function RafflePage() {
             </>
           )}
           <p className="explain">
-            Comprás un <strong>curso digital</strong> y te regalamos <strong>chances</strong> para el sorteo.
+            Comprás un <strong>curso digital</strong> y te regalamos <strong>chances</strong> para participar por el premio.
             Tus números se asignan solos, en orden, apenas se acredita el pago.
           </p>
           <div className="buy-grid">
@@ -243,13 +243,13 @@ export default function RafflePage() {
 
             {brand.location && (
               <p className="small">
-                Esta compra se realiza en <strong>{brand.location}</strong>, lugar habilitado para este sorteo.
+                Esta compra se realiza en <strong>{brand.location}</strong>.
               </p>
             )}
 
             <label className="check">
               <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-              <span>Acepto las <Link to={`/sorteo/${raffle.id}/bases`} target="_blank">bases y condiciones</Link> y soy mayor de 18 años.</span>
+              <span>Acepto las <Link to={`/premio/${raffle.id}/bases`} target="_blank">bases y condiciones</Link> y soy mayor de 18 años.</span>
             </label>
 
             {msg && <p className="alert">{msg}</p>}
@@ -261,7 +261,7 @@ export default function RafflePage() {
           </div>
           {raffle.freeEntryEnabled && (
             <p className="free-note">
-              <strong>Participar no requiere compra.</strong> Si preferís no comprar, <Link to={`/sorteo/${raffle.id}/participar-gratis`}>participá gratis</Link> con 1 número por DNI.
+              <strong>Participar no requiere compra.</strong> Si preferís no comprar, <Link to={`/premio/${raffle.id}/participar-gratis`}>participá gratis</Link> con 1 número por DNI.
             </p>
           )}
         </>

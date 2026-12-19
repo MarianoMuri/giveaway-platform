@@ -32,7 +32,7 @@ export default function ProvincesEditor({ raffle, onSaved }) {
 
   return (
     <section className="card">
-      <h3>Provincias donde NO se ofrece el sorteo</h3>
+      <h3>Provincias donde NO se ofrece el premio</h3>
       <p className="small muted">Tildá las provincias que querés bloquear. Las que queden sin tildar pueden participar. Vale para compras y participación gratis.</p>
       <form onSubmit={save}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '.35rem .75rem', margin: '.75rem 0' }}>

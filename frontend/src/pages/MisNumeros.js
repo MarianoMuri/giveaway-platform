@@ -63,7 +63,7 @@ function Purchase({ p, dni }) {
       <div className="small muted">{p.raffle?.title} · {p.raffle?.prize}</div>
       <div className="purchase-numbers">{numbersLabel(p)}</div>
       <div className="small">{p.chances} chances{p.double ? ' (con "Duplicá")' : ''} · {money(p.amount)}</div>
-      <div className="small muted mt-sm">Sorteo: {dateTime(p.raffle?.drawDate)}</div>
+      <div className="small muted mt-sm">Fecha: {dateTime(p.raffle?.drawDate)}</div>
       <div className="mt-sm"><strong>{p.courseTitle}</strong></div>
       <div className="row mt-sm">
         {p.hasCourse && (
@@ -72,7 +72,7 @@ function Purchase({ p, dni }) {
           </button>
         )}
         <Link to={`/compra/${p.id}`} className="btn btn-sm btn-ghost">Ver comprobante</Link>
-        {p.raffle?.youtubeUrl && <a href={p.raffle.youtubeUrl} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">Sorteo en vivo ▶</a>}
+        {p.raffle?.youtubeUrl && <a href={p.raffle.youtubeUrl} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">Ver transmisión en vivo ▶</a>}
       </div>
       {dni && askEmail && (
         <form className="mt-sm" onSubmit={download}>
@@ -104,8 +104,8 @@ function DniResult({ data, onExit }) {
           <div className="small muted">{f.raffle?.title} · {f.raffle?.prize}</div>
           <div className="purchase-numbers">{f.number}</div>
           <div className="small">Participación gratuita (1 chance)</div>
-          <div className="small muted mt-sm">Sorteo: {dateTime(f.raffle?.drawDate)}</div>
-          {f.raffle?.youtubeUrl && <div className="mt-sm"><a href={f.raffle.youtubeUrl} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">Sorteo en vivo ▶</a></div>}
+          <div className="small muted mt-sm">Fecha: {dateTime(f.raffle?.drawDate)}</div>
+          {f.raffle?.youtubeUrl && <div className="mt-sm"><a href={f.raffle.youtubeUrl} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">Ver transmisión en vivo ▶</a></div>}
         </div>
       ))}
       <button type="button" className="linklike small" onClick={onExit}>Salir</button>

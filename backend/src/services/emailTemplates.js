@@ -34,7 +34,7 @@ function button(href, label, color) {
 function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, linkHours }) {
   const color = /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : '#e3262f';
   const firstName = String(order.buyerName).split(' ')[0];
-  const subject = `Tus números para el sorteo: ${numbersText(order)}`;
+  const subject = `Tus números para el premio: ${numbersText(order)}`;
 
   const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
@@ -46,7 +46,7 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
   </td></tr>
   <tr><td style="padding:28px 24px 8px;text-align:center">
     <h1 style="margin:0 0 8px;font-size:24px;color:#18181b">¡Ya estás participando, ${esc(firstName)}!</h1>
-    <p style="margin:0;color:#52525b;font-size:15px">Recibimos tu pago. Estos son tus números para el sorteo del <strong>${esc(raffle.prize)}</strong>.</p>
+    <p style="margin:0;color:#52525b;font-size:15px">Recibimos tu pago. Estos son tus números para participar por <strong>${esc(raffle.prize)}</strong>.</p>
   </td></tr>
   <tr><td style="padding:16px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;border:2px solid ${color};border-radius:12px"><tr><td style="padding:18px;text-align:center">
@@ -62,14 +62,14 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
   </td></tr>
   <tr><td style="padding:16px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7">
-      ${row('Sorteo', raffle.title)}
-      ${row('Fecha del sorteo', dateTime(raffle.drawDate))}
+      ${row('Participás por', raffle.title)}
+      ${row('Fecha', dateTime(raffle.drawDate))}
       ${row('Total pagado', money(order.amount))}
       ${row('Código de compra', String(order.id).slice(0, 8).toUpperCase())}
     </table>
   </td></tr>
   <tr><td style="padding:4px 24px 24px;text-align:center">
-    ${raffle.youtubeUrl ? `<p style="margin:0 0 6px;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá el sorteo en vivo en YouTube</a></p>` : ''}
+    ${raffle.youtubeUrl ? `<p style="margin:0 0 6px;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá la transmisión en vivo en YouTube</a></p>` : ''}
     <p style="margin:0;font-size:14px"><a href="${esc(orderUrl)}" style="color:${color}">Ver mi compra</a>${brand.whatsapp ? ` · <a href="${esc(brand.whatsapp)}" style="color:${color}">¿Dudas? Escribinos</a>` : ''}</p>
   </td></tr>
   <tr><td style="background:#fafafa;padding:16px 24px;text-align:center;font-size:12px;color:#a1a1aa">
@@ -83,14 +83,14 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
     `¡Ya estás participando, ${firstName}!`,
     '',
     `Tus números: ${numbersText(order)} (${order.chances} chances${order.double ? ', con "Duplicá"' : ''})`,
-    `Sorteo: ${raffle.title} - ${raffle.prize}`,
-    `Fecha del sorteo: ${dateTime(raffle.drawDate)}`,
+    `Participás por: ${raffle.title} - ${raffle.prize}`,
+    `Fecha: ${dateTime(raffle.drawDate)}`,
     `Curso: ${order.courseTitle}`,
     downloadUrl ? `Descargá el curso (vence en ${linkHours} h): ${downloadUrl}` : null,
     `Total pagado: ${money(order.amount)}`,
     `Código de compra: ${String(order.id).slice(0, 8).toUpperCase()}`,
     `Ver mi compra: ${orderUrl}`,
-    raffle.youtubeUrl ? `Sorteo en vivo: ${raffle.youtubeUrl}` : null,
+    raffle.youtubeUrl ? `Transmisión en vivo: ${raffle.youtubeUrl}` : null,
     '',
     'Guardá este email: es tu comprobante.',
   ].filter((l) => l !== null).join('\n');
@@ -163,13 +163,13 @@ function freeEntryConfirm({ brand, url, hours, raffle }) {
   const color = safeColor(brand.color);
   const subject = 'Confirmá tu participación gratuita';
   const inner = `<h1 style="margin:0 0 8px;font-size:22px;color:#18181b">Confirmá tu email</h1>
-    <p style="margin:0 0 12px;color:#52525b;font-size:15px">Para sumarte gratis al sorteo del <strong>${esc(raffle.prize)}</strong>, confirmá tu email. Tu número se asigna cuando lo hagas.</p>
+    <p style="margin:0 0 12px;color:#52525b;font-size:15px">Para sumarte gratis y participar por <strong>${esc(raffle.prize)}</strong>, confirmá tu email. Tu número se asigna cuando lo hagas.</p>
     ${button(url, 'Confirmar y recibir mi número', color)}
     <p style="margin:12px 0 0;font-size:12px;color:#71717a">El link vence en ${esc(hours)} horas. Si no pediste participar, ignorá este email.</p>`;
   const text = [
     'Confirmá tu email',
     '',
-    `Para sumarte gratis al sorteo del ${raffle.prize}, abrí este link. Tu número se asigna cuando lo hagas:`,
+    `Para sumarte gratis y participar por ${raffle.prize}, abrí este link. Tu número se asigna cuando lo hagas:`,
     url,
     '',
     `El link vence en ${hours} horas. Si no pediste participar, ignorá este email.`,
@@ -184,22 +184,22 @@ function freeEntryConfirm({ brand, url, hours, raffle }) {
 function freeEntryNumber({ brand, entry, raffle }) {
   const color = safeColor(brand.color);
   const firstName = String(entry.name).split(' ')[0];
-  const subject = `Tu número para el sorteo: ${entry.number}`;
+  const subject = `Tu número para el premio: ${entry.number}`;
   const inner = `<h1 style="margin:0 0 8px;font-size:22px;color:#18181b">¡Ya estás participando, ${esc(firstName)}!</h1>
-    <p style="margin:0 0 12px;color:#52525b;font-size:15px">Este es tu número gratuito para el sorteo del <strong>${esc(raffle.prize)}</strong>.</p>
+    <p style="margin:0 0 12px;color:#52525b;font-size:15px">Este es tu número gratuito para participar por <strong>${esc(raffle.prize)}</strong>.</p>
     <div style="border:2px solid ${color};border-radius:12px;padding:16px;margin:0 auto 12px;max-width:260px">
       <div style="font-size:34px;font-weight:800;color:${color};letter-spacing:1px">${esc(entry.number)}</div>
     </div>
-    <p style="margin:0;font-size:14px;color:#3f3f46">Sorteo: ${esc(dateTime(raffle.drawDate))}</p>
-    ${raffle.youtubeUrl ? `<p style="margin:8px 0 0;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá el sorteo en vivo en YouTube</a></p>` : ''}
+    <p style="margin:0;font-size:14px;color:#3f3f46">Fecha: ${esc(dateTime(raffle.drawDate))}</p>
+    ${raffle.youtubeUrl ? `<p style="margin:8px 0 0;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá la transmisión en vivo en YouTube</a></p>` : ''}
     <p style="margin:12px 0 0;font-size:12px;color:#71717a">Guardá este email: es tu comprobante. Recordá que el ganador debe acreditar su identidad con el DNI.${raffle.permitNumber ? ` Autorización N° ${esc(raffle.permitNumber)}.` : ''}</p>`;
   const text = [
     `¡Ya estás participando, ${firstName}!`,
     '',
     `Tu número gratuito: ${entry.number}`,
-    `Sorteo: ${raffle.title} - ${raffle.prize}`,
-    `Fecha del sorteo: ${dateTime(raffle.drawDate)}`,
-    raffle.youtubeUrl ? `Sorteo en vivo: ${raffle.youtubeUrl}` : null,
+    `Participás por: ${raffle.title} - ${raffle.prize}`,
+    `Fecha: ${dateTime(raffle.drawDate)}`,
+    raffle.youtubeUrl ? `Transmisión en vivo: ${raffle.youtubeUrl}` : null,
     '',
     'Guardá este email: es tu comprobante. El ganador debe acreditar su identidad con el DNI.',
   ].filter((l) => l !== null).join('\n');

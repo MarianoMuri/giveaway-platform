@@ -83,8 +83,8 @@ async function manualSale({ raffleId, chances, courseId, amount, buyer }) {
 
   const order = await sequelize.transaction(async (transaction) => {
     const raffle = await Raffle.findByPk(raffleId, { transaction });
-    if (!raffle) throw new HttpError(404, 'Sorteo inexistente');
-    if (raffle.status === 'drawn') throw new HttpError(409, 'El sorteo ya se realizó');
+    if (!raffle) throw new HttpError(404, 'Premio inexistente');
+    if (raffle.status === 'drawn') throw new HttpError(409, 'El ganador de este premio ya se eligió');
     const course = await Course.findByPk(Number(courseId) || 0, { transaction });
     if (!course) throw new HttpError(400, 'Elegí el curso');
     const order = await Order.create(
@@ -122,7 +122,7 @@ function assertClosedForDraw(raffle) {
 // Busca al dueño del número que salió en el vivo
 async function drawWinner(raffleId, value, { redraw = false, expect = null } = {}) {
   const raffle = await Raffle.findByPk(raffleId);
-  if (!raffle) throw new HttpError(404, 'Sorteo inexistente');
+  if (!raffle) throw new HttpError(404, 'Premio inexistente');
   const number = Number(value);
   if (!Number.isInteger(number)) throw new HttpError(400, 'Número inválido');
   // El sorteo se hace con la lista cerrada: con la venta abierta todavía pueden entrar números
@@ -168,7 +168,7 @@ async function drawWinner(raffleId, value, { redraw = false, expect = null } = {
 // Ganador ya cargado (a mano o sorteado), solo lectura: para volver a mostrarlo en la pantalla del vivo
 async function currentWinner(raffleId) {
   const raffle = await Raffle.findByPk(raffleId);
-  if (!raffle) throw new HttpError(404, 'Sorteo inexistente');
+  if (!raffle) throw new HttpError(404, 'Premio inexistente');
   if (raffle.status !== 'drawn' || raffle.winnerNumber == null) throw new HttpError(409, 'Todavía no hay un ganador cargado');
   const chance = await Chance.findOne({ where: { RaffleId: raffle.id, number: raffle.winnerNumber }, include: [Order, FreeEntry] });
   if (!chance) throw new HttpError(409, 'El número ganador no existe en este sorteo');

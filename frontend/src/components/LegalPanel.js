@@ -30,16 +30,16 @@ export default function LegalPanel({ raffle, run }) {
     <details className="card legal" open={raffle.status === 'draft' || missingBeforeOpening(raffle).length > 0}>
       <summary><strong>Requisitos legales y provincias</strong>{missing.length > 0 && <span className="alert small"> · Falta cargar {missing.join(' y ')}</span>}</summary>
       <form onSubmit={save} className="mt-sm">
-        <label>Bases y condiciones propias de este sorteo (opcional)
+        <label>Bases y condiciones propias de este premio (opcional)
           <textarea rows="6" value={terms} onChange={(e) => setTerms(e.target.value)} />
         </label>
         <p className="small muted">
-          Dejalo vacío para usar las bases y condiciones generales del sitio. Si escribís algo acá, este sorteo muestra ese texto en lugar del general.
+          Dejalo vacío para usar las bases y condiciones generales del sitio. Si escribís algo acá, este premio muestra ese texto en lugar del general.
         </p>
 
-        <h3>No ofrecer el sorteo en</h3>
+        <h3>No ofrecer el premio en</h3>
         <p className="small muted">
-          Mendoza, Neuquén, Río Negro, Salta, Tierra del Fuego y Jujuy tienen reglas propias para sorteos promocionales (autorización previa, tasas o escribano).
+          Mendoza, Neuquén, Río Negro, Salta, Tierra del Fuego y Jujuy tienen reglas propias para promociones con premios (autorización previa, tasas o escribano).
           Formosa suele excluirse por práctica de mercado. Dejalas tildadas hasta que el abogado resuelva el trámite de cada una.
         </p>
         <div className="province-grid">

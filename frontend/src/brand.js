@@ -8,10 +8,9 @@ const env = (name, fallback) => (process.env[`REACT_APP_BRAND_${name}`] || '').t
 
 const brand = {
   name: env('NAME', 'AUTO SORTEOS'),
-  tagline: env('TAGLINE', 'Sorteos en vivo por redes sociales'),
   description: env(
     'DESCRIPTION',
-    'Aprendé con un curso digital y participá de nuestros sorteos en vivo. Tus chances llegan al instante, con pago seguro por Mercado Pago.'
+    'Aprendé con un curso digital y participá por premios en vivo. Tus chances llegan al instante, con pago seguro por Mercado Pago.'
   ),
   logoUrl: env('LOGO_URL', logo), // link al logo del cliente (o reemplazá src/assets/logo.jpg)
   heroUrl: env('HERO_URL', ''), // imagen opcional debajo del título de la portada (link público); vacía = no se muestra

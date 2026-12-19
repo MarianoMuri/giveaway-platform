@@ -3,11 +3,11 @@ import { dateTime } from '../api';
 
 const actionLabel = {
   'login.ok': 'Ingresó al panel', 'login.failed': 'Intento de ingreso fallido',
-  'raffle.create': 'Creó el sorteo', 'raffle.update': 'Modificó el sorteo', 'packs.update': 'Modificó los packs',
+  'raffle.create': 'Creó el premio', 'raffle.update': 'Modificó el premio', 'packs.update': 'Modificó los packs',
   'readiness.check': 'Consultó si están todos los clientes cargados', 'order.manual': 'Cargó una venta manual',
   'order.resend_email': 'Reenvió un email de compra', 'free_entry.void': 'Anuló una participación gratuita',
   'course.create': 'Creó un curso', 'course.update': 'Modificó un curso', 'course.delete': 'Eliminó un curso',
-  'draw.run': 'Realizó el sorteo', 'draw.redo': 'Repitió el sorteo', 'draw.discarded': 'Descartó un número anulado',
+  'draw.run': 'Eligió al ganador', 'draw.redo': 'Repitió la elección del ganador', 'draw.discarded': 'Descartó un número anulado',
   'winner.manual': 'Cargó el ganador a mano', 'winner.manual_redo': 'Cambió el ganador (a mano)',
 };
 
@@ -19,7 +19,7 @@ export default function ActivityLog({ raffleId, refreshKey }) {
     <>
       {draws?.length > 0 && (
         <section className="card">
-          <h3>Sorteos realizados</h3>
+          <h3>Ganadores elegidos</h3>
           <table className="table">
             <thead><tr><th>Fecha</th><th>Número</th><th>Cómo</th><th>Quién</th><th>Estado</th></tr></thead>
             <tbody>
@@ -38,7 +38,7 @@ export default function ActivityLog({ raffleId, refreshKey }) {
       )}
       <section className="card">
         <h3>Registro de actividad</h3>
-        <p className="small muted">Todo lo que hacen los administradores en este sorteo. Solo se puede leer: no se edita ni se borra.</p>
+        <p className="small muted">Todo lo que hacen los administradores en este premio. Solo se puede leer: no se edita ni se borra.</p>
         {!logs ? <p className="muted">Cargando…</p> : logs.length === 0 ? <p className="muted">Sin actividad registrada.</p> : (
           <table className="table">
             <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>

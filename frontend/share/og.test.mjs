@@ -36,3 +36,8 @@ test('solo /sorteo/<número> pide datos del sorteo', () => {
   assert.equal(raffleIdFromPath('/sorteo/abc'), null);
   assert.equal(raffleIdFromPath('/'), null);
 });
+
+test('también reconoce /premio/<número>', () => {
+  assert.equal(raffleIdFromPath('/premio/12'), '12');
+  assert.equal(raffleIdFromPath('/premio/12/bases'), null);
+});

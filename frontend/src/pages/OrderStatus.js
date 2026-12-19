@@ -50,7 +50,7 @@ export default function OrderStatus() {
 
         {done && (
           <div className="numbers-box">
-            <div className="small muted">Tus números para el sorteo</div>
+            <div className="small muted">Tus números para el premio</div>
             {order.firstNumber === order.lastNumber ? (
               <div className="numbers-range"><strong>{order.firstNumber}</strong></div>
             ) : (
@@ -65,9 +65,9 @@ export default function OrderStatus() {
         )}
 
         <div className="ticket">
-          <div className="small muted">Sorteo</div>
+          <div className="small muted">Participás por</div>
           <div>{raffle.title} · {raffle.prize}</div>
-          <div className="small muted mt-sm">Fecha del sorteo</div>
+          <div className="small muted mt-sm">Fecha</div>
           <div>{dateTime(raffle.drawDate)}</div>
           <div className="small muted mt-sm">Curso</div>
           <div>{order.courseTitle}</div>
@@ -87,8 +87,8 @@ export default function OrderStatus() {
             {dl && dl !== 'loading' && <p className="alert small mt-sm">{dl}</p>}
           </>
         )}
-        {order.status === 'rejected' && <Link to={`/sorteo/${order.RaffleId}`} className="btn mt">Volver a intentar</Link>}
-        {done && raffle.youtubeUrl && <a href={raffle.youtubeUrl} className="btn mt" target="_blank" rel="noreferrer">Ver el sorteo en vivo ▶</a>}
+        {order.status === 'rejected' && <Link to={`/premio/${order.RaffleId}`} className="btn mt">Volver a intentar</Link>}
+        {done && raffle.youtubeUrl && <a href={raffle.youtubeUrl} className="btn mt" target="_blank" rel="noreferrer">Ver transmisión en vivo ▶</a>}
         {done && brand.social.whatsappChannel && (
           <a href={brand.social.whatsappChannel} className="btn btn-ghost mt" target="_blank" rel="noreferrer">Unite al canal de WhatsApp</a>
         )}

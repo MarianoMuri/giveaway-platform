@@ -43,9 +43,9 @@ function clean({ name, dni, email, phone, province, ...profile }) {
 // Pide participar: valida, guarda la participación sin confirmar y manda el link por email
 async function request({ raffleId, name, dni, email, phone, province, locality, captchaToken, deviceId, ip }) {
   const raffle = await Raffle.findByPk(raffleId);
-  if (!raffle || raffle.status === 'draft') throw new HttpError(404, 'Sorteo no encontrado');
-  if (!raffle.freeEntryEnabled) throw new HttpError(409, 'Este sorteo no tiene participación gratuita');
-  sales.assertOpen(raffle, 'La participación en este sorteo está cerrada');
+  if (!raffle || raffle.status === 'draft') throw new HttpError(404, 'Premio no encontrado');
+  if (!raffle.freeEntryEnabled) throw new HttpError(409, 'Este premio no tiene participación gratuita');
+  sales.assertOpen(raffle, 'La participación en este premio está cerrada');
 
   const data = clean({ name, dni, email, phone, province, locality });
   provinces.assertAvailable(raffle, data.province);
@@ -53,7 +53,7 @@ async function request({ raffleId, name, dni, email, phone, province, locality, 
   await captcha.verify(captchaToken, ip);
 
   const existing = await FreeEntry.findOne({ where: { RaffleId: raffle.id, dni: data.dni } });
-  if (existing && existing.status !== 'unconfirmed') throw new HttpError(409, 'Ese DNI ya está participando en este sorteo');
+  if (existing && existing.status !== 'unconfirmed') throw new HttpError(409, 'Ese DNI ya está participando en este premio');
 
   // Límites contra abuso. La participación propia pendiente no cuenta: se reemplaza.
   const notSelf = existing ? { id: { [Op.ne]: existing.id } } : {};
@@ -80,7 +80,7 @@ async function request({ raffleId, name, dni, email, phone, province, locality, 
       await FreeEntry.create({ RaffleId: raffle.id, ...fields });
     } catch (e) {
       // Dos pedidos simultáneos con el mismo DNI: el índice único deja pasar uno solo
-      if (e.name === 'SequelizeUniqueConstraintError') throw new HttpError(409, 'Ese DNI ya está participando en este sorteo');
+      if (e.name === 'SequelizeUniqueConstraintError') throw new HttpError(409, 'Ese DNI ya está participando en este premio');
       throw e;
     }
   }
@@ -108,7 +108,7 @@ async function confirm(token) {
     if (entry.status === 'confirmed') return { entry, already: true };
     if (entry.tokenExpiresAt < new Date()) throw new HttpError(410, 'El link venció. Volvé a pedir tu participación.');
     const raffle = await Raffle.findByPk(entry.RaffleId, { transaction: t });
-    sales.assertOpen(raffle, 'La participación en este sorteo ya está cerrada');
+    sales.assertOpen(raffle, 'La participación en este premio ya está cerrada');
     const { first } = await numbers.reserveBlock(raffle.id, 1, t);
     await Chance.create({ number: first, RaffleId: raffle.id, FreeEntryId: entry.id }, { transaction: t });
     await entry.update({ status: 'confirmed', number: first, confirmedAt: new Date() }, { transaction: t });

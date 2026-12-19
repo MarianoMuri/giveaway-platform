@@ -33,9 +33,9 @@ export default function LiveHub() {
 
   return (
     <div className="container">
-      <h1>Sorteo en vivo</h1>
+      <h1>Transmisión en vivo</h1>
       {onlyLive && <button className="btn btn-ghost btn-sm" onClick={() => { setToken(null); nav('/admin/login'); }}>Salir</button>}
-      <p className="muted">Elegí el sorteo. Se abre en pantalla completa, sin datos del panel.</p>
+      <p className="muted">Elegí el premio. Se abre en pantalla completa, sin datos del panel.</p>
       {error && <p className="alert">{error.message || 'No se pudo cargar la lista.'}</p>}
       {msg && <p className="alert">{msg}</p>}
       <div>
@@ -45,8 +45,8 @@ export default function LiveHub() {
             <p className="muted">{r.prize}</p>
             <p className="small">{r.liveHidden ? 'Oculto para Angelo (solo lo ves vos)' : enabled(r) ? state(r) : 'Deshabilitado: no se puede abrir'}</p>
             {enabled(r)
-              ? <Link to={`/admin/sorteo/${r.id}/en-vivo`} className="btn btn-lg">Abrir sorteo en vivo</Link>
-              : <button className="btn btn-lg" disabled style={{ filter: 'grayscale(1)', cursor: 'not-allowed' }}>Abrir sorteo en vivo</button>}
+              ? <Link to={`/admin/sorteo/${r.id}/en-vivo`} className="btn btn-lg">Abrir transmisión en vivo</Link>
+              : <button className="btn btn-lg" disabled style={{ filter: 'grayscale(1)', cursor: 'not-allowed' }}>Abrir transmisión en vivo</button>}
             {!onlyLive && (
               <button className="btn btn-ghost btn-sm" style={{ marginLeft: '0.75rem' }} onClick={() => toggle(r)}>
                 {enabled(r) ? 'Deshabilitar' : 'Habilitar'}
@@ -55,7 +55,7 @@ export default function LiveHub() {
           </section>
         ))}
       </div>
-      {raffles && list.length === 0 && <p className="muted">No hay sorteos publicados para sortear.</p>}
+      {raffles && list.length === 0 && <p className="muted">No hay premios publicados para elegir ganador.</p>}
     </div>
   );
 }

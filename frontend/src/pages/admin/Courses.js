@@ -77,7 +77,7 @@ export default function Courses() {
       <div className="row between">
         <h1>Cursos</h1>
         <div className="row">
-          <Link to="/admin" className="btn btn-ghost">← Sorteos</Link>
+          <Link to="/admin" className="btn btn-ghost">← Premios</Link>
           <button className="btn" onClick={() => (editing ? setEditing(null) : open(null))}>{editing ? 'Cancelar' : '+ Nuevo curso'}</button>
         </div>
       </div>

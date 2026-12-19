@@ -5,7 +5,7 @@ import { useApi } from '../hooks';
 import Social, { activeSocials, SocialIcon } from '../components/Social';
 
 const linkLabels = {
-  youtube: 'YouTube · Sorteos en vivo',
+  youtube: 'YouTube · Transmisiones en vivo',
   instagram: 'Instagram',
   facebook: 'Facebook',
   whatsappChannel: 'Canal de WhatsApp · Novedades',
@@ -26,12 +26,11 @@ export default function Links() {
         <div className="avatar avatar-text">{brand.name[0]}</div>
       )}
       <h1>{brand.name}</h1>
-      <p className="muted">{brand.tagline}</p>
       <Social size="lg" />
 
       <div className="link-list">
         {active.map((r) => (
-          <Link key={r.id} to={`/sorteo/${r.id}`} className="link-btn featured">
+          <Link key={r.id} to={`/premio/${r.id}`} className="link-btn featured">
             🎁 {r.title} — ¡Comprá tus números!
           </Link>
         ))}
