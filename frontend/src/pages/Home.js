@@ -61,7 +61,7 @@ export default function Home() {
               </dl>
               <p className="small muted">Comprás un curso digital y te regalamos chances para participar por el premio.</p>
               {r.salesOpen === false ? (
-                <p className="alert" role="status">La venta de este sorteo ya cerró. ¡Mucha suerte a todos los participantes!</p>
+                <p className="alert" role="status">La venta de cursos para este premio ya cerró. ¡Mucha suerte a todos los participantes!</p>
               ) : (
                 <>
                   {r.salesCloseAt && <p className="small muted">La venta cierra el {dateShort(r.salesCloseAt)} h</p>}
