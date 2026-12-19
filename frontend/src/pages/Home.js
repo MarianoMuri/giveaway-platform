@@ -59,7 +59,7 @@ export default function Home() {
                 <div><dt>Desde</dt><dd>{r.fromPrice ? money(r.fromPrice) : '-'}</dd></div>
                 <div><dt>Fecha</dt><dd>{dateShort(r.drawDate)}</dd></div>
               </dl>
-              <p className="small muted">Comprás un curso digital y te regalamos chances para el sorteo.</p>
+              <p className="small muted">Comprás un curso digital y te regalamos chances para participar por el premio.</p>
               {r.salesOpen === false ? (
                 <p className="alert" role="status">La venta de este sorteo ya cerró. ¡Mucha suerte a todos los participantes!</p>
               ) : (
