@@ -26,7 +26,7 @@ export default function Home() {
           {/* En el celular el encabezado no tiene redes: se muestran acá */}
           <ul className="perks">
             <li>⚡ Números al instante</li>
-            <li>📺 Sorteo en vivo</li>
+            <li>📺 En vivo por redes</li>
             <li>📘 Curso en tu email</li>
           </ul>
           <div className="hero-social"><Social size="md" /></div>
