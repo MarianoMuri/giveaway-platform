@@ -97,7 +97,7 @@ export default function Home() {
         {courses && courses.length > 0 && (
           <section className="mt-lg home-courses">
             <h3>Cursos disponibles ({courses.length})</h3>
-            <p className="muted small">Con cada compra elegís uno y te llevás chances para el sorteo.</p>
+            <p className="muted small">Con cada compra elegís uno y te llevás chances para participar por el premio.</p>
             <ul className="course-chips">
               {courses.map((c) => <li key={c.id}>{c.title}</li>)}
             </ul>
