@@ -44,7 +44,7 @@ export default function Home() {
         )}
         <div className="split-main">
         {loading && <p className="muted">Cargando…</p>}
-        {error && <p className="alert">No pudimos cargar los sorteos. Probá de nuevo en un rato.</p>}
+        {error && <p className="alert">No pudimos cargar la página. Probá de nuevo en un rato.</p>}
 
         {active.map((r) => (
           <article key={r.id} className="card raffle-card">
