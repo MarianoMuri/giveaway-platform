@@ -60,7 +60,7 @@ export default function FreeEntry() {
 
   return (
     <div className="container narrow">
-      <Link to={`/sorteo/${raffle.id}`} className="small">← Volver al sorteo</Link>
+      <Link to={`/sorteo/${raffle.id}`} className="small">← Volver</Link>
       <h1 className="mt-sm">Participá gratis</h1>
       <p className="muted">{raffle.title} · {raffle.prize}</p>
 

@@ -12,7 +12,7 @@ export default function Terms() {
   if (!r) return <div className="container"><p className="muted">Cargando…</p></div>;
   return (
     <div className="container narrow">
-      <Link to={`/sorteo/${id}`} className="small">← Volver al sorteo</Link>
+      <Link to={`/sorteo/${id}`} className="small">← Volver</Link>
       <h1 className="mt-sm">Bases y condiciones</h1>
       <h3>{r.title}</h3>
       <ul className="muted">
