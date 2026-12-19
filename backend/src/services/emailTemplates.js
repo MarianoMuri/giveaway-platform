@@ -62,14 +62,14 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
   </td></tr>
   <tr><td style="padding:16px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7">
-      ${row('Sorteo', raffle.title)}
-      ${row('Fecha del sorteo', dateTime(raffle.drawDate))}
+      ${row('Participás por', raffle.title)}
+      ${row('Fecha', dateTime(raffle.drawDate))}
       ${row('Total pagado', money(order.amount))}
       ${row('Código de compra', String(order.id).slice(0, 8).toUpperCase())}
     </table>
   </td></tr>
   <tr><td style="padding:4px 24px 24px;text-align:center">
-    ${raffle.youtubeUrl ? `<p style="margin:0 0 6px;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá el sorteo en vivo en YouTube</a></p>` : ''}
+    ${raffle.youtubeUrl ? `<p style="margin:0 0 6px;font-size:14px"><a href="${esc(raffle.youtubeUrl)}" style="color:${color}">Mirá la transmisión en vivo en YouTube</a></p>` : ''}
     <p style="margin:0;font-size:14px"><a href="${esc(orderUrl)}" style="color:${color}">Ver mi compra</a>${brand.whatsapp ? ` · <a href="${esc(brand.whatsapp)}" style="color:${color}">¿Dudas? Escribinos</a>` : ''}</p>
   </td></tr>
   <tr><td style="background:#fafafa;padding:16px 24px;text-align:center;font-size:12px;color:#a1a1aa">
@@ -83,14 +83,14 @@ function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, lin
     `¡Ya estás participando, ${firstName}!`,
     '',
     `Tus números: ${numbersText(order)} (${order.chances} chances${order.double ? ', con "Duplicá"' : ''})`,
-    `Sorteo: ${raffle.title} - ${raffle.prize}`,
-    `Fecha del sorteo: ${dateTime(raffle.drawDate)}`,
+    `Participás por: ${raffle.title} - ${raffle.prize}`,
+    `Fecha: ${dateTime(raffle.drawDate)}`,
     `Curso: ${order.courseTitle}`,
     downloadUrl ? `Descargá el curso (vence en ${linkHours} h): ${downloadUrl}` : null,
     `Total pagado: ${money(order.amount)}`,
     `Código de compra: ${String(order.id).slice(0, 8).toUpperCase()}`,
     `Ver mi compra: ${orderUrl}`,
-    raffle.youtubeUrl ? `Sorteo en vivo: ${raffle.youtubeUrl}` : null,
+    raffle.youtubeUrl ? `Transmisión en vivo: ${raffle.youtubeUrl}` : null,
     '',
     'Guardá este email: es tu comprobante.',
   ].filter((l) => l !== null).join('\n');
