@@ -5,7 +5,7 @@ import { useApi } from '../hooks';
 import Social, { activeSocials, SocialIcon } from '../components/Social';
 
 const linkLabels = {
-  youtube: 'YouTube · Sorteos en vivo',
+  youtube: 'YouTube · Transmisiones en vivo',
   instagram: 'Instagram',
   facebook: 'Facebook',
   whatsappChannel: 'Canal de WhatsApp · Novedades',
