@@ -63,7 +63,7 @@ function Purchase({ p, dni }) {
       <div className="small muted">{p.raffle?.title} · {p.raffle?.prize}</div>
       <div className="purchase-numbers">{numbersLabel(p)}</div>
       <div className="small">{p.chances} chances{p.double ? ' (con "Duplicá")' : ''} · {money(p.amount)}</div>
-      <div className="small muted mt-sm">Sorteo: {dateTime(p.raffle?.drawDate)}</div>
+      <div className="small muted mt-sm">Fecha: {dateTime(p.raffle?.drawDate)}</div>
       <div className="mt-sm"><strong>{p.courseTitle}</strong></div>
       <div className="row mt-sm">
         {p.hasCourse && (
@@ -104,7 +104,7 @@ function DniResult({ data, onExit }) {
           <div className="small muted">{f.raffle?.title} · {f.raffle?.prize}</div>
           <div className="purchase-numbers">{f.number}</div>
           <div className="small">Participación gratuita (1 chance)</div>
-          <div className="small muted mt-sm">Sorteo: {dateTime(f.raffle?.drawDate)}</div>
+          <div className="small muted mt-sm">Fecha: {dateTime(f.raffle?.drawDate)}</div>
           {f.raffle?.youtubeUrl && <div className="mt-sm"><a href={f.raffle.youtubeUrl} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">Sorteo en vivo ▶</a></div>}
         </div>
       ))}
