@@ -34,7 +34,7 @@ function button(href, label, color) {
 function purchaseConfirmation({ order, raffle, brand, downloadUrl, orderUrl, linkHours }) {
   const color = /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : '#e3262f';
   const firstName = String(order.buyerName).split(' ')[0];
-  const subject = `Tus números para el sorteo: ${numbersText(order)}`;
+  const subject = `Tus números para el premio: ${numbersText(order)}`;
 
   const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
