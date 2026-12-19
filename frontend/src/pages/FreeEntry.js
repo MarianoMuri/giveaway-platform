@@ -87,7 +87,7 @@ export default function FreeEntry() {
           <Turnstile onToken={onToken} />
           <label className="check mt-sm">
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-            <span className="small">Soy mayor de 18 años y acepto las <Link to={`/premio/${raffle.id}/bases`}>bases y condiciones</Link>. Usan mis datos para este sorteo y, sin identificarme, para estadísticas.</span>
+            <span className="small">Soy mayor de 18 años y acepto las <Link to={`/premio/${raffle.id}/bases`}>bases y condiciones</Link>. Usan mis datos para este premio y, sin identificarme, para estadísticas.</span>
           </label>
           {msg && <p className="alert small mt-sm">{msg}</p>}
           <button className="btn btn-lg btn-block mt" disabled={state === 'sending'}>{state === 'sending' ? 'Enviando…' : 'Quiero mi número gratis'}</button>

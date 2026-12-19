@@ -18,7 +18,7 @@ export default function LiveHub() {
   const state = (r) => {
     if (r.status === 'drawn') return 'Ya tiene ganador (se puede repetir con un motivo)';
     const closedByDate = r.salesCloseAt && new Date(r.salesCloseAt) <= new Date();
-    return r.status === 'active' && !closedByDate ? 'La venta sigue abierta: cerrala antes de sortear' : 'Lista para sortear';
+    return r.status === 'active' && !closedByDate ? 'La venta sigue abierta: cerrala antes de elegir al ganador' : 'Lista para elegir al ganador';
   };
 
   async function toggle(r) {

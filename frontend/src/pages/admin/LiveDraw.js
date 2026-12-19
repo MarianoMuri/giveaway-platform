@@ -162,7 +162,7 @@ export default function LiveDraw() {
       )}
 
       {error && <p className="alert live-msg">{error}</p>}
-      {saleOpen && <p className="alert live-msg">La venta sigue abierta. Cerrala (con fecha o a mano) antes de sortear.</p>}
+      {saleOpen && <p className="alert live-msg">La venta sigue abierta. Cerrala (con fecha o a mano) antes de elegir al ganador.</p>}
 
       {!saleOpen && phase !== 'rolling' && (
         <div className="live-actions">
