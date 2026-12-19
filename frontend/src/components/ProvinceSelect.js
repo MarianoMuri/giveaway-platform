@@ -1,10 +1,9 @@
 import { useApi } from '../hooks';
 
-// Selector de provincia de la compra o participación. Las provincias donde el sorteo no se ofrece
+// Selector de provincia de la compra o participación. Las provincias donde el premio no se ofrece
 // aparecen deshabilitadas; el backend vuelve a validarlo igual.
 export default function ProvinceSelect({ value, onChange, excluded = [], optional = false }) {
   const { data: provinces } = useApi('/provinces');
-  const blocked = (provinces || []).filter((p) => excluded.includes(p.code));
   return (
     <>
       <label>Provincia
@@ -17,9 +16,6 @@ export default function ProvinceSelect({ value, onChange, excluded = [], optiona
           ))}
         </select>
       </label>
-      {blocked.length > 0 && (
-        <p className="small muted">Por ahora este sorteo no está disponible en: {blocked.map((p) => p.name).join(', ')}.</p>
-      )}
     </>
   );
 }
