@@ -33,7 +33,7 @@ export default function FreeEntry() {
   const onToken = useCallback((t) => setCaptchaToken(t), []);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
-  if (error) return <div className="container"><p className="alert">Sorteo no encontrado.</p></div>;
+  if (error) return <div className="container"><p className="alert">No encontramos esta página.</p></div>;
   if (!raffle) return <div className="container"><p className="muted">Cargando…</p></div>;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });

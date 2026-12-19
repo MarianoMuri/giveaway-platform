@@ -63,7 +63,7 @@ export default function RafflePage() {
     return () => { alive = false; };
   }, [appliedCode, packId, doubleOn, raffleId, packs]);
 
-  if (error) return <div className="container"><p className="alert">Sorteo no encontrado.</p></div>;
+  if (error) return <div className="container"><p className="alert">No encontramos esta página.</p></div>;
   if (!raffle || !offer || !courses) return <div className="container"><p className="muted">Cargando…</p></div>;
 
   const pack = packs.find((p) => p.id === packId);
