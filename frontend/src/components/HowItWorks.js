@@ -7,14 +7,14 @@ const STEPS = [
   { title: 'Realizá el pago', sub: 'con tarjeta, dinero en cuenta o efectivo', icon: I(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h3" /></>) },
   { title: 'Recibí tus números', sub: 'apenas se acredita el pago', icon: I(<path d="M5 9h14M5 15h14M11 4 9 20M15 4l-2 16" />) },
   { title: 'Recibí tu curso', sub: 'en tu email, para empezar ya', icon: I(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>) },
-  { title: 'Mirá el sorteo', sub: 'en vivo por nuestras redes', icon: I(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></>), last: true },
+  { title: 'Mirá la transmisión', sub: 'en vivo por nuestras redes', icon: I(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></>), last: true },
 ];
 
 export default function HowItWorks() {
   return (
     <section className="how mt-lg">
       <h2>¿Cómo funciona?</h2>
-      <p className="muted">Participar es fácil: seguí el camino hasta el sorteo</p>
+      <p className="muted">Participar es fácil: seguí estos pasos</p>
       <div className="how-path">
         <svg className="how-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden>
           <path d="M100 73 C200 73,200 27,300 27 C400 27,400 73,500 73 C600 73,600 27,700 27 C800 27,800 73,900 73" vectorEffect="non-scaling-stroke" />
