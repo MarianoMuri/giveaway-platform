@@ -243,7 +243,7 @@ export default function RafflePage() {
 
             {brand.location && (
               <p className="small">
-                Esta compra se realiza en <strong>{brand.location}</strong>, lugar habilitado para este sorteo.
+                Esta compra se realiza en <strong>{brand.location}</strong>.
               </p>
             )}
 
