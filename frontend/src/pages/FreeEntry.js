@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useApi } from '../hooks';
 import { api, DEMO } from '../api';
 import Turnstile from '../components/Turnstile';
@@ -55,15 +55,16 @@ export default function FreeEntry() {
 
   const closed = raffle.status !== 'active' || raffle.salesOpen === false || !raffle.freeEntryEnabled;
 
+  // Si la participación gratuita está cerrada, no se muestra la página: se vuelve a la portada
+  if (closed) return <Navigate to="/" replace />;
+
   return (
     <div className="container narrow">
       <Link to={`/sorteo/${raffle.id}`} className="small">← Volver al sorteo</Link>
       <h1 className="mt-sm">Participá gratis</h1>
       <p className="muted">{raffle.title} · {raffle.prize}</p>
 
-      {closed ? (
-        <p className="alert">La participación gratuita no está disponible para este sorteo.</p>
-      ) : state === 'sent' ? (
+      {state === 'sent' ? (
         <div className="ok">
           <strong>¡Casi listo!</strong> Te enviamos un email a <strong>{form.email}</strong>. Abrí el link para confirmar y recibir tu número.
           <div className="small mt-sm">Revisá también la carpeta de spam. El link vence en 24 horas.</div>
