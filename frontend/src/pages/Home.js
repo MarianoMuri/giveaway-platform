@@ -80,7 +80,7 @@ export default function Home() {
 
         {!loading && !error && active.length === 0 && (
           <div className="card center">
-            <h2>Se viene un nuevo sorteo</h2>
+            <h2>Se viene un nuevo premio</h2>
             <p className="muted">Seguinos en las redes para enterarte primero.</p>
             <Link to="/links" className="btn">Ver nuestras redes</Link>
           </div>
